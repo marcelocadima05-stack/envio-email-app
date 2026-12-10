@@ -225,3 +225,8 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Seção INGRESSOS + texto movido (10/Dez/2026)
 - `rio-carnaval.html`: texto "Rio Carnaval 2027 — Viva a Sapucaí..." movido para entre o último card (Nosso) e o mapa/banner da rua. Nova seção `#dr-ingressos` (INGRESSOS) no topo, antes de CAMAROTES, com 4 cards (Arquibancadas 02/04/06/08/10, Arquibancadas 03/05/07/11, Cadeiras Individuais Setor 12, Frisas) — sem selo de esgotado. Imagens são placeholders SVG (aguardando as fotos reais do usuário); cards inertes (`data-inert`, sem link) até definir destino.
 - (10/Dez/2026) Imagens dos 4 cards INGRESSOS geradas no modelo do Box Especial (verde, azul, vinho, ameixa) em `public/ing-cards/*.jpg`, aplicadas em `rio-carnaval.html`.
+
+## Páginas de Ingressos (10/Dez/2026)
+- Ordem dos cards INGRESSOS já estava correta (Arq. pares, Arq. ímpares, Cadeiras Ind., Frisas). Cada card (`data-href`) leva a `/ingresso/:slug` (`arquibancadas-pares`, `arquibancadas-impares`, `cadeiras-individuais`, `frisas`), página `pages/IngressoPage.jsx` (usa `CamaroteLayout`, prop nova `posterImage`). Hero = `/img/rio-carnaval-hero.gif` (extraído do rio-carnaval.html).
+- Datas: 07/02, 08/02, 09/02, 13/02. Arquibancadas/Cadeiras: Inteira R$250 / Meia R$125 (sem taxa). Frisas: 3 grupos de setor × Filas A–D; preços por Fila INTERPOLADOS entre os extremos informados (12/13: 1835–3500; 03/05/11: 4000–7500; 06/07: 7000–10200) — editar em `FRISA_TIERS`.
+- `CartBar`/`CartContext` tratam `/ingresso/` como `/camarote/`. Validado por screenshot: card → página → carrinho → /checkout com resumo correto. testing_agent falhou por filtro de conteúdo (não executado).
