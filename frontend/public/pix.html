@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html xmlns:fb=http://ogp.me/ns/fb# lang=pt style><!--
+<!DOCTYPE html> <html xmlns:fb=http://ogp.me/ns/fb# lang=pt style class=dr-booting><!--
  Page saved with SingleFile 
  url: https://www.ticketmaster.com.br/event/ce-ta-doido-festival-sao-paulo 
  saved date: Thu Jun 04 2026 16:41:02 GMT-0300 (Horário Padrão de Brasília)
@@ -167,6 +167,33 @@ html, body {
 </head>
  <!-- <body class="" id="Event"> -->
  <body class=accesible id=Event style=font-size:14px>
+<style id="dr-pix-boot-style">
+html.dr-booting body > *{visibility:hidden !important}
+html.dr-booting body > #dr-pix-boot{visibility:visible !important}
+#dr-pix-boot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fdfdfe;transition:opacity .25s ease;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;text-align:center;color:#1f2a44}
+#dr-pix-boot.dr-out{opacity:0;pointer-events:none}
+#dr-pix-boot .sp{width:88px;height:88px;border:6px solid rgba(10,71,225,.18);border-top-color:#0a47e1;border-radius:50%;margin:0 auto 28px;animation:dr-boot-spin .9s linear infinite}
+#dr-pix-boot .t{font-size:1.4rem;font-weight:600;margin-bottom:10px;color:#222}
+#dr-pix-boot .u{font-size:.95rem;color:#5a6480}
+@keyframes dr-boot-spin{to{transform:rotate(360deg)}}
+</style>
+<div id="dr-pix-boot" data-testid="pix-boot-loader"><div><div class="sp"></div><div class="t" style="font-size:22px">Aguarde um momento</div><div class="u" style="font-size:15px">Gerando seu QR Code PIX</div></div></div>
+<script>
+(function(){
+  var t0 = Date.now(), MIN = 1000, done = false;
+  window.drPixReveal = function(){
+    if (done) return; done = true;
+    var wait = Math.max(0, MIN - (Date.now() - t0));
+    setTimeout(function(){
+      var ov = document.getElementById('dr-pix-boot');
+      document.documentElement.classList.remove('dr-booting');
+      if (ov){ ov.classList.add('dr-out'); setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 350); }
+    }, wait);
+  };
+  setTimeout(window.drPixReveal, 7000);
+})();
+</script>
+
 <a href=#container class=skip-link>Skip to Main Content</a>
 <h1 class="hidden sf-hidden">Rio Carnaval 2027 - 17/10/2026 - Venda Geral</h1>
  <div id=page-loader class=loader_process style=display:none>
@@ -1070,17 +1097,21 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
       }
     }
 
-    // Fetch the admin-configured PIX key and (re)render the QR code with it
+    // Fetch the admin-configured PIX key and (re)render the QR code with it.
+    // The page stays behind the boot loader until the QR (or a definitive
+    // "no key"/error answer) is ready, so the buyer never sees R$ 0,00 or a
+    // half-built page.
+    function drReveal(){ try { if (window.drPixReveal) window.drPixReveal(); } catch(e){} }
     try {
-      fetch(window.location.origin + '/api/payment/pix-key', { credentials: 'omit' })
+      fetch(window.location.origin + '/api/payment/pix-key', { credentials: 'omit', cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(cfg){
           if (!cfg || !cfg.pix_key) return;
           var txid = (localStorage.getItem('dr_order_id') || '').replace(/[^A-Za-z0-9]/g,'') || ('RIR' + Date.now());
           var payload = buildPixPayload(cfg.pix_key, cfg.merchant_name, cfg.merchant_city, grand, txid);
           if (payload) applyPixPayloadEverywhere(payload);
-        }).catch(function(){});
-    } catch(e){}
+        }).catch(function(){}).then(drReveal);
+    } catch(e){ drReveal(); }
     // Second copy button (#copyCode) uses the same EMV payload
     var copyBtn2 = document.getElementById('copyCode');
     if (copyBtn2){
