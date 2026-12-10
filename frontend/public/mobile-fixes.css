@@ -322,3 +322,15 @@ html, body {
 @media (max-width: 767px) {
   ul.checkout-options { margin-bottom: 12px !important; }
 }
+
+/* 17) Home — cards de ingressos/camarotes: botão "INGRESSOS" sempre alinhado no rodapé do card,
+       mesmo quando o título de um card quebra em 2 linhas e o do vizinho em 1. */
+@media (max-width: 767px) {
+  .events_grid .grid_element { align-self: stretch !important; height: auto !important; }
+  .events_grid .grid_element,
+  .events_grid .grid_element > a { display: flex !important; flex-direction: column !important; }
+  .events_grid .grid_element > a { flex: 1 1 auto !important; }
+  .events_grid .grid_element .information { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; }
+  .events_grid .grid_element .information .details { margin-bottom: 12px; }
+  .events_grid .grid_element .grid_link { margin-top: auto !important; align-self: flex-start !important; }
+}

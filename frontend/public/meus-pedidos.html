@@ -163,6 +163,7 @@ html, body {
   }
 }
 </style><link rel=stylesheet href="/mobile-fixes.css?v=20261208m">
+<style id="dr-mobile-orders-fix">@media (max-width:767px){html body #purchase_container.buy_details .header{margin-top:-25px!important}}</style>
 </head>
  <!-- <body class="" id="Event"> -->
  <body class=accesible id=Event style=font-size:14px>
@@ -636,7 +637,7 @@ body, #Event { background:#f3f5fa !important; }
       var empty = document.createElement('div');
       empty.className = 'dr-orders-empty';
       empty.setAttribute('data-testid', 'orders-empty-state');
-      empty.innerHTML = '<i class="fas fa-ticket-alt"></i><h3>Você ainda não fez nenhum pedido</h3><p>Quando você reservar um ingresso, ele aparece aqui.</p><a href="/" class="dr-orders-empty-cta" data-testid="orders-empty-cta">Ver eventos</a>';
+      empty.innerHTML = '<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#c7cee3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto 14px"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M13 5v2M13 11v2M13 17v2" stroke-dasharray="0"/></svg><h3>Você ainda não fez nenhum pedido</h3><p>Quando você reservar um ingresso, ele aparece aqui.</p><a href="/" class="dr-orders-empty-cta" data-testid="orders-empty-cta">Ver eventos</a>';
       wrap.appendChild(empty);
       return;
     }

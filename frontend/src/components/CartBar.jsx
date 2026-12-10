@@ -212,7 +212,9 @@ export default function CartBar() {
       >
         <style>{`
           @media (max-width: 480px) {
-            [data-testid="global-cart-bar"] { padding: 10px 14px !important; gap: 8px !important; }
+            [data-testid="global-cart-bar"] { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important; gap: 8px !important; }
+            [data-testid="global-cart-bar"] [data-testid="global-cart-total"] { white-space: nowrap !important; font-size: 14px !important; }
+            [data-testid="global-cart-bar"] [data-testid="global-cart-fees"] { white-space: nowrap !important; font-size: 10px !important; }
             [data-testid="global-cart-bar"] [data-testid="global-cart-continue"] { min-width: 0 !important; padding: 12px 16px !important; font-size: 14px !important; min-height: 44px !important; flex-shrink: 0 !important; white-space: nowrap !important; letter-spacing: 0 !important; }
             [data-testid="global-cart-bar"] [data-testid="global-cart-toggle"] { gap: 10px !important; min-width: 0 !important; flex: 1 1 auto !important; }
           }

@@ -47,7 +47,7 @@ const TD = { padding: "8px 12px", fontSize: 14, borderBottom: "1px solid #eef0f4
 
 const PriceTable = ({ rows }) => (
   <div style={{ overflowX: "auto", maxWidth: 560 }} data-testid="ingresso-price-table">
-    <table style={{ borderCollapse: "collapse", width: "100%", background: "#fff", border: "1px solid #dfe3ec" }}>
+    <table className="ing-table" style={{ borderCollapse: "collapse", width: "100%", background: "#fff", border: "1px solid #dfe3ec" }}>
       <thead>
         <tr><th style={TH}>SETOR</th><th style={TH}>LOCALIZAÇÃO</th><th style={TH}>INTEIRA</th><th style={TH}>MEIA-ENTRADA</th></tr>
       </thead>
@@ -62,7 +62,7 @@ const PriceTable = ({ rows }) => (
 
 const FrisaTable = () => (
   <div style={{ overflowX: "auto", maxWidth: 560 }} data-testid="ingresso-price-table">
-    <table style={{ borderCollapse: "collapse", width: "100%", background: "#fff", border: "1px solid #dfe3ec" }}>
+    <table className="ing-table ing-table-frisa" style={{ borderCollapse: "collapse", width: "100%", background: "#fff", border: "1px solid #dfe3ec" }}>
       <thead>
         <tr><th style={TH}>SETORES</th><th style={TH}>POSIÇÃO NA AVENIDA</th><th style={TH}>VALOR DA FRISA (6 PESSOAS)</th></tr>
       </thead>
