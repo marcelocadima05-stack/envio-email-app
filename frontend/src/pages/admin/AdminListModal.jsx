@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { X, Trash2 } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
+import { formatLocation } from "../../lib/formatLocation";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FONT = '"Averta","Mulish","Helvetica Neue",Helvetica,Arial,sans-serif';
@@ -57,11 +58,13 @@ export default function AdminListModal({ title, endpoint, kind, deleteEndpoint, 
   const columns = useMemo(() => {
     if (kind === "visits") {
       return [
-        { label: "IP", key: (v) => v.ip || "—", mono: true },
-        { label: "Localização", key: (v) => v.location || "—" },
+        { label: "Página", key: (v) => v.page_name || v.path || "/" },
+        { label: "Localização", key: (v) => formatLocation(v.location) },
         { label: "Dispositivo", key: (v) => v.device || "—" },
-        { label: "Página", key: (v) => v.path || "/", mono: true },
-        { label: "Data/Hora (Brasília)", key: (v) => fmtBrasilia(v.created_at) },
+        { label: "Views", key: (v) => String(v.views || 1) },
+        { label: "Origem", key: (v) => (v.referrer ? String(v.referrer).replace(/^https?:\/\//, "").slice(0, 40) : "Direto") },
+        { label: "IP", key: (v) => v.ip || "—", mono: true },
+        { label: "Data/Hora (Brasília)", key: (v) => fmtBrasilia(v.last_seen_at || v.created_at) },
       ];
     }
     if (kind === "orders") {
@@ -79,7 +82,7 @@ export default function AdminListModal({ title, endpoint, kind, deleteEndpoint, 
         { label: "Status", key: (o) => (o.status || "").toUpperCase() },
         { label: "Stage", key: (o) => o.payment_stage || "—" },
         { label: "Total", key: (o) => br(o.total) },
-        { label: "Localização", key: (o) => o.location || "—" },
+        { label: "Localização", key: (o) => formatLocation(o.location) },
         { label: "Criado", key: (o) => fmtBrasilia(o.created_at) },
       ];
     }

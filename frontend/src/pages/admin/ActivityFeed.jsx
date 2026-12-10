@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Eye, FileText, CreditCard, Copy, Smartphone, Monitor, Mail, Ticket, Download } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
+import { formatLocation } from "../../lib/formatLocation";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -74,10 +75,10 @@ function EventRow({ event }) {
   const isVisit = event.kind === "visit";
   const isMobile = String(event.device || "").toLowerCase() === "mobile";
 
-  const visitLabel = isVisit && event.page_name ? `Novo acesso página ${event.page_name}` : meta.label;
+  const visitLabel = isVisit && event.page_name ? `Novo acesso · ${event.page_name}` : meta.label;
 
   const sub = isVisit
-    ? `${event.location || "—"} • ${event.device || "Desktop"}`
+    ? `${formatLocation(event.location)} • ${event.device || "Desktop"}${(event.views || 1) > 1 ? ` • ${event.views} visualizações` : ""}`
     : `${event.customer_name || "Visitante"} • ${event.order_number || ""}`;
 
   return (

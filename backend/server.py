@@ -1829,33 +1829,77 @@ async def pay_order(order_id: str, request: Request, method: str = "pix"):
 # ---------- Visits tracking (public log) ----------
 class VisitPayload(BaseModel):
     path: Optional[str] = "/"
+    visitor_id: Optional[str] = None
+    session_id: Optional[str] = None
+    referrer: Optional[str] = None
+    page_title: Optional[str] = None
 
 
-# Pages that count as a tracked "acesso" in the admin panel. The generic
-# home/listing page ("/") is intentionally NOT here — only the actual event
-# pages are tracked. Add a new entry here when a new event page goes live
-# (e.g. "/sandy-junior": "Sandy & Junior").
+# Friendly names shown in the admin panel ("Novo acesso página X").
+# Every public page is tracked; this map only prettifies the label.
 VISIT_PAGE_LABELS = {
-    "/riocarnaval": "Rio Carnaval",
-    "/rio-carnaval.html": "Rio Carnaval",
+    "/": "Rio Carnaval 2027 (início)",
+    "/riocarnaval": "Rio Carnaval 2027 (início)",
+    "/rio-carnaval.html": "Rio Carnaval 2027 (início)",
+    "/ingresso/arquibancadas-pares": "Arquibancadas Lado Par",
+    "/ingresso/arquibancadas-impares": "Arquibancadas Lado Ímpar",
+    "/ingresso/cadeiras-individuais": "Cadeiras Individuais (Setor 12)",
+    "/ingresso/frisas": "Frisas",
+    "/checkout": "Checkout",
+    "/identificacao": "Identificação",
+    "/dados": "Dados do comprador",
+    "/pagamento": "Pagamento",
+    "/pagamento-final": "Pagamento (finalizar)",
+    "/pagamento-cartao": "Pagamento com cartão",
+    "/pix": "Pagamento PIX",
+    "/meus-pedidos": "Meus pedidos",
 }
-HOME_PATHS = set(VISIT_PAGE_LABELS.keys())
+
+# Paths that must never be logged (admin panel, assets, API).
+IGNORED_VISIT_PREFIXES = ("/donaspainel", "/api", "/static", "/assets")
+
+# Same visitor + same page inside this window counts as one access entry
+# (the entry's view counter is incremented instead of creating a new row).
+VISIT_DEDUPE_MINUTES = 30
+
+
+def _visit_page_name(path: str, fallback: str = "") -> str:
+    if path in VISIT_PAGE_LABELS:
+        return VISIT_PAGE_LABELS[path]
+    if path.startswith("/camarote/"):
+        slug = path.rsplit("/", 1)[-1].replace("-", " ").strip()
+        return f"Camarote {slug.title()}"
+    if path.startswith("/ingresso/"):
+        slug = path.rsplit("/", 1)[-1].replace("-", " ").strip()
+        return slug.title()
+    return (fallback or path).strip()[:120]
 
 
 @api_router.post("/visits")
 async def log_visit(payload: VisitPayload, request: Request):
-    # Only tracked event pages count as an "acesso". Sub-pages (ingressos,
-    # checkout, pagamento, pix, etc.) and the generic home/listing page must
-    # not pollute the visits collection — otherwise each unique buyer would
-    # generate several entries during the funnel.
+    """Logs every public page access (home, ingressos, camarotes, funil).
+
+    Deduping is time-boxed per visitor+page so returning users are counted
+    again instead of being silently dropped forever.
+    """
     raw_path = (payload.path or "/").strip()
     norm = raw_path.split("?")[0].split("#")[0].rstrip("/") or "/"
-    if norm not in HOME_PATHS:
+    if any(norm == p or norm.startswith(p + "/") or norm.startswith(p) for p in IGNORED_VISIT_PREFIXES):
         return {"ok": True, "skipped": True}
     ip = _client_ip(request)
-    # Count one visit per IP per page: skip if this IP already visited this path
-    existing = await db.visits.find_one({"ip": ip, "path": norm}, {"_id": 1})
+    visitor_id = (payload.visitor_id or "").strip()[:64] or f"ip:{ip}"
+    session_id = (payload.session_id or "").strip()[:64] or visitor_id
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(minutes=VISIT_DEDUPE_MINUTES)).isoformat()
+    existing = await db.visits.find_one(
+        {"session_id": session_id, "path": norm, "created_at": {"$gte": cutoff}},
+        {"_id": 1},
+    )
     if existing:
+        await db.visits.update_one(
+            {"_id": existing["_id"]},
+            {"$set": {"last_seen_at": now.isoformat()}, "$inc": {"views": 1}},
+        )
         return {"ok": True, "deduped": True}
     ua = request.headers.get("user-agent") or request.headers.get("User-Agent") or ""
     device = _detect_device(ua)
@@ -1863,18 +1907,21 @@ async def log_visit(payload: VisitPayload, request: Request):
     doc = {
         "id": str(uuid.uuid4()),
         "ip": ip,
+        "visitor_id": visitor_id,
+        "session_id": session_id,
         "device": device,
         "location": location,
         "user_agent": ua[:300],
         "path": norm,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "page_name": _visit_page_name(norm, payload.page_title or ""),
+        "referrer": (payload.referrer or "")[:300],
+        "views": 1,
+        "last_seen_at": now.isoformat(),
+        "created_at": now.isoformat(),
     }
     try:
         await db.visits.insert_one(doc)
     except DuplicateKeyError:
-        # Race condition: two near-simultaneous requests from the same IP+path.
-        # The unique index on (ip, path) enforces one-visit-per-IP-per-page,
-        # so treat this as a successful dedupe instead of a 500.
         return {"ok": True, "deduped": True}
     return {"ok": True}
 
@@ -1966,7 +2013,14 @@ async def admin_stats(_: dict = Depends(require_admin)):
             pending += 1
     paid_docs = await db.orders.find({"status": "paid"}, {"total": 1, "_id": 0}).to_list(10000)
     revenue_paid = sum(float(d.get("total", 0)) for d in paid_docs)
-    total_visits = await db.visits.count_documents({})
+    # "Acessos" = unique visitors (keeps the funnel ratios meaningful);
+    # total_pageviews counts every single page access logged.
+    visitor_ids = await db.visits.distinct("visitor_id")
+    total_visits = len([v for v in visitor_ids if v]) or await db.visits.count_documents({})
+    pv_agg = await db.visits.aggregate([
+        {"$group": {"_id": None, "views": {"$sum": {"$ifNull": ["$views", 1]}}}}
+    ]).to_list(1)
+    total_pageviews = int(pv_agg[0]["views"]) if pv_agg else 0
 
     # PIX generated (status starts counting value once the user clicks PIX)
     pix_generated_docs = await db.orders.find(
@@ -1996,6 +2050,7 @@ async def admin_stats(_: dict = Depends(require_admin)):
         "total_orders": total_orders,
         "total_orders_value": round(total_orders_value, 2),
         "total_visits": total_visits,
+        "total_pageviews": total_pageviews,
         "orders_pending": not_copied,
         "orders_pending_total": pending,
         "orders_expired": expired + await db.orders.count_documents({"status": "expired"}),
@@ -2085,11 +2140,13 @@ async def admin_activity(limit: int = 30, _: dict = Depends(require_admin)):
     async for v in db.visits.find({}, {"_id": 0}).sort("created_at", -1).limit(40):
         events.append({
             "kind": "visit",
-            "at": v.get("created_at"),
+            "at": v.get("last_seen_at") or v.get("created_at"),
             "location": v.get("location") or "",
             "device": v.get("device") or "Desktop",
             "ip": v.get("ip") or "",
-            "page_name": VISIT_PAGE_LABELS.get(v.get("path") or "", ""),
+            "path": v.get("path") or "/",
+            "views": int(v.get("views") or 1),
+            "page_name": v.get("page_name") or _visit_page_name(v.get("path") or "/"),
         })
 
     # Recent orders + stage_history entries
@@ -2931,21 +2988,30 @@ async def seed_admin():
 
 
 async def dedupe_visits():
-    """Keep only the earliest visit per (ip, path) pair."""
-    pipeline = [
-        {"$sort": {"created_at": 1}},
-        {"$group": {"_id": {"ip": "$ip", "path": "$path"}, "keep_id": {"$first": "$_id"}}},
-    ]
-    keep_ids = [doc["keep_id"] async for doc in db.visits.aggregate(pipeline)]
-    if keep_ids:
-        res = await db.visits.delete_many({"_id": {"$nin": keep_ids}})
-        if res.deleted_count:
-            logger.info(f"Deduped {res.deleted_count} duplicate visit(s)")
-    try:
-        await db.visits.drop_index("ip_1")
-    except Exception:
-        pass
-    await db.visits.create_index([("ip", 1), ("path", 1)], unique=True)
+    """Prepare the visits collection for full access logging.
+
+    The old schema enforced one visit per (ip, path) forever, which silently
+    dropped every returning access. We drop that unique index, backfill the
+    new fields on legacy docs and keep only non-unique indexes.
+    """
+    for name in ("ip_1", "ip_1_path_1"):
+        try:
+            await db.visits.drop_index(name)
+        except Exception:
+            pass
+    await db.visits.create_index([("created_at", -1)])
+    await db.visits.create_index([("session_id", 1), ("path", 1), ("created_at", -1)])
+    async for doc in db.visits.find({"visitor_id": {"$exists": False}}, {"ip": 1, "path": 1}):
+        vid = f"ip:{doc.get('ip') or 'desconhecido'}"
+        await db.visits.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {
+                "visitor_id": vid,
+                "session_id": vid,
+                "views": 1,
+                "page_name": _visit_page_name(doc.get("path") or "/"),
+            }},
+        )
 
 
 # ---------- Admin: Página Inicial (Home) ----------

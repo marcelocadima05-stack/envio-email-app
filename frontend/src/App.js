@@ -24,6 +24,7 @@ import CamaroteExplodeCoracao from "./pages/CamaroteExplodeCoracao";
 import CamaroteBateriaNota10 from "./pages/CamaroteBateriaNota10";
 import CamaroteNosso from "./pages/CamaroteNosso";
 import ScrollToTop from "./components/ScrollToTop";
+import VisitTracker from "./components/VisitTracker";
 import AuthModal from "./components/AuthModal";
 import CartBar from "./components/CartBar";
 import { AuthProvider } from "./context/AuthContext";
@@ -47,6 +48,7 @@ function App() {
           <AdminAuthProvider>
             <CartProvider>
             <ScrollToTop />
+            <VisitTracker />
             <Routes>
               <Route path="/" element={<RioCarnaval />} />
               <Route path="/riocarnaval" element={<Navigate to="/" replace />} />

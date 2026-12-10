@@ -16,6 +16,7 @@ export function formatLocation(loc) {
   if (!sep) return raw;
   const [city, region] = raw.split(sep).map((p) => p.trim());
   if (!region) return city;
+  if (norm(region).startsWith(norm(city))) return region;
   const uf = region.length === 2 ? region.toUpperCase() : UF[norm(region)] || region;
   return `${city}, ${uf}`;
 }
