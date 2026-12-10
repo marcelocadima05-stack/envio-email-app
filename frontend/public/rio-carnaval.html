@@ -283,7 +283,7 @@ html, body {
  <h2 class=block_title id=heading-ingressos>INGRESSOS</h2>
  </div>
  <div role=list class="events_grid list-grid-5 standard">
-<div role=listitem class=grid_element data-inert=1>
+<div role=listitem class=grid_element data-inert=1 data-href=/ingresso/arquibancadas-pares>
  <a href="javascript:void(0)">
  <div class=image>
  <picture>
@@ -300,7 +300,7 @@ html, body {
  </div>
  </a>
  </div>
-<div role=listitem class=grid_element data-inert=1>
+<div role=listitem class=grid_element data-inert=1 data-href=/ingresso/arquibancadas-impares>
  <a href="javascript:void(0)">
  <div class=image>
  <picture>
@@ -317,7 +317,7 @@ html, body {
  </div>
  </a>
  </div>
-<div role=listitem class=grid_element data-inert=1>
+<div role=listitem class=grid_element data-inert=1 data-href=/ingresso/cadeiras-individuais>
  <a href="javascript:void(0)">
  <div class=image>
  <picture>
@@ -334,7 +334,7 @@ html, body {
  </div>
  </a>
  </div>
-<div role=listitem class=grid_element data-inert=1>
+<div role=listitem class=grid_element data-inert=1 data-href=/ingresso/frisas>
  <a href="javascript:void(0)">
  <div class=image>
  <picture>
@@ -1068,7 +1068,8 @@ Estrangeiros e brasileiros que utilizarem cartão de crédito emitido no exterio
   function go(href, e){ if(e) e.preventDefault(); try{ (window.top||window).location.href=href; }catch(_){ window.location.href=href; } }
   function hijackLinks(){
     qsa('a').forEach(function(a){
-      if (a.closest('[data-inert]')) return;
+      var __ic = a.closest('[data-inert]');
+      if (__ic) { var __h = __ic.getAttribute('data-href'); if (__h) { a.setAttribute('href','javascript:void(0)'); a.onclick = function(e){ go(__h, e); }; } return; }
       var href = (a.getAttribute('href')||'').trim();
       var txt = (a.textContent||'').trim().toLowerCase();
       if (a.closest('.grid_element')){

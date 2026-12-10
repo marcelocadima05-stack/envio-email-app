@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
   // buy again), start a clean cart instead of silently folding the old
   // tickets into the next purchase.
   useEffect(() => {
-    const isBrowsingPage = location.pathname === "/" || location.pathname.startsWith("/camarote/");
+    const isBrowsingPage = location.pathname === "/" || location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/");
     if (!isBrowsingPage) return;
     let hasFinishedOrder = false;
     try {
