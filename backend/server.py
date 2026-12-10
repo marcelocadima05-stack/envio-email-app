@@ -1861,6 +1861,11 @@ VISIT_PAGE_LABELS = {
 # Paths that must never be logged (admin panel, assets, API).
 IGNORED_VISIT_PREFIXES = ("/donaspainel", "/api", "/static", "/assets")
 
+# Only the public home page is tracked. Aliases (paths the home can be reached
+# or embedded by) are normalised to "/"; any other page is ignored.
+HOME_VISIT_ALIASES = ("/", "/index.html", "/riocarnaval", "/rio-carnaval.html")
+HOME_VISIT_FILTER = {"path": {"$in": list(HOME_VISIT_ALIASES)}}
+
 # Same visitor + same page inside this window counts as one access entry
 # (the entry's view counter is incremented instead of creating a new row).
 VISIT_DEDUPE_MINUTES = 30
@@ -1880,15 +1885,16 @@ def _visit_page_name(path: str, fallback: str = "") -> str:
 
 @api_router.post("/visits")
 async def log_visit(payload: VisitPayload, request: Request):
-    """Logs every public page access (home, ingressos, camarotes, funil).
+    """Logs accesses to the public home page only (funnel pages are ignored).
 
     Deduping is time-boxed per visitor+page so returning users are counted
     again instead of being silently dropped forever.
     """
     raw_path = (payload.path or "/").strip()
     norm = raw_path.split("?")[0].split("#")[0].rstrip("/") or "/"
-    if any(norm == p or norm.startswith(p + "/") or norm.startswith(p) for p in IGNORED_VISIT_PREFIXES):
+    if norm not in HOME_VISIT_ALIASES:
         return {"ok": True, "skipped": True}
+    norm = "/"
     ip = _client_ip(request)
     visitor_id = (payload.visitor_id or "").strip()[:64] or f"ip:{ip}"
     session_id = (payload.session_id or "").strip()[:64] or visitor_id
@@ -1976,7 +1982,7 @@ async def admin_login(payload: AdminLoginPayload):
 
 @api_router.get("/admin/visits")
 async def admin_list_visits(_: dict = Depends(require_admin)):
-    docs = await db.visits.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    docs = await db.visits.find(HOME_VISIT_FILTER, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return docs
 
 
@@ -2018,9 +2024,10 @@ async def admin_stats(_: dict = Depends(require_admin)):
     revenue_paid = sum(float(d.get("total", 0)) for d in paid_docs)
     # "Acessos" = unique visitors (keeps the funnel ratios meaningful);
     # total_pageviews counts every single page access logged.
-    visitor_ids = await db.visits.distinct("visitor_id")
-    total_visits = len([v for v in visitor_ids if v]) or await db.visits.count_documents({})
+    visitor_ids = await db.visits.distinct("visitor_id", HOME_VISIT_FILTER)
+    total_visits = len([v for v in visitor_ids if v]) or await db.visits.count_documents(HOME_VISIT_FILTER)
     pv_agg = await db.visits.aggregate([
+        {"$match": HOME_VISIT_FILTER},
         {"$group": {"_id": None, "views": {"$sum": {"$ifNull": ["$views", 1]}}}}
     ]).to_list(1)
     total_pageviews = int(pv_agg[0]["views"]) if pv_agg else 0
@@ -2140,7 +2147,7 @@ async def admin_activity(limit: int = 30, _: dict = Depends(require_admin)):
     events = []
 
     # Recent visits
-    async for v in db.visits.find({}, {"_id": 0}).sort("created_at", -1).limit(40):
+    async for v in db.visits.find(HOME_VISIT_FILTER, {"_id": 0}).sort("created_at", -1).limit(40):
         events.append({
             "kind": "visit",
             "at": v.get("last_seen_at") or v.get("created_at"),

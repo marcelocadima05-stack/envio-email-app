@@ -973,25 +973,8 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSignupValidation); else bindSignupValidation();
 
-  // ===== Visit tracking + Order persistence helpers =====
-  (function trackVisit(){
-    try {
-      var path = window.location.pathname || '/';
-      // Skip admin
-      if (path.indexOf('/donaspainel') === 0) return;
-      // Only register an access for the homepage. Other pages (/ingressos,
-      // /checkout, /pagamento, /pix, etc.) must NOT generate a visit entry —
-      // each unique visitor counts only once on the home.
-      var isHome = (path === '/' || path === '' || path === '/index.html' || path === '/rio-carnaval.html');
-      if (!isHome) return;
-      // Build backend URL from a known origin (same host)
-      var apiBase = window.location.origin + '/api';
-      fetch(apiBase + '/visits', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({path: path})
-      }).catch(function(){});
-    } catch(e){}
-  })();
+  // ===== Order persistence helpers =====
+  // Visit tracking lives only in the React VisitTracker (home page "/").
 
   // Helper exposed to update the backend payment_stage for the current order.
   // Used by /pagamento-cartao.html to bump status to "pix_generated" (GERADO)

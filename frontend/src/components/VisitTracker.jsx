@@ -17,14 +17,14 @@ function stableId(key, storage) {
   }
 }
 
-/** Logs every public page access in the admin panel (real-time activity). */
+/** Logs only accesses to the public home page ("/"); funnel pages are not tracked. */
 let lastLogged = null;
 
 export default function VisitTracker() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (pathname.startsWith("/donaspainel")) return;
+    if (pathname !== "/") return;
     if (lastLogged === pathname) return; // guards StrictMode double-effect
     lastLogged = pathname;
     axios
