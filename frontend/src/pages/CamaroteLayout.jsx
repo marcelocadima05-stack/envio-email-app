@@ -31,6 +31,8 @@ export default function CamaroteLayout({
   slug,
   hero,
   posterImage,
+  pageTitle,
+  pageSubtitle,
   dates,
   info,
   priceChart,
@@ -285,6 +287,12 @@ export default function CamaroteLayout({
 
       {/* Selector */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "32px 24px 160px" }}>
+        {pageTitle && (
+          <div style={{ marginBottom: 24 }} data-testid={`${slug}-title`}>
+            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: "#1a1a1a", lineHeight: 1.2 }}>{pageTitle}</h1>
+            {pageSubtitle && <div style={{ marginTop: 6, fontSize: 15, color: "#5e6473" }}>{pageSubtitle}</div>}
+          </div>
+        )}
         <div className="cl-grid">
           {/* Dates list */}
           <aside>
