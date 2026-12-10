@@ -211,3 +211,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## "Ingressos baixados" no feed (10/Dez/2026)
 - Novo `POST /api/reservations/{token}/tickets-downloaded` (guarda `tickets_download_history`), chamado pelos botões "Imprimir ingressos" de `pix.html` e `meus-pedidos.html`; `/api/admin/activity` emite `tickets_downloaded`; `ActivityFeed.jsx` mostra "Ingressos baixados". Validado (iteration_34.json).
 - Fix extra: `update_order_stage` ignora `pix_generated`/`pix_copied` em pedidos já pagos (antes abrir /pix de um pedido pago registrava "PIX gerado" falso).
+
+## Re-importação (10/Dez/2026)
+- Ambiente resetado de novo: recriados backend/.env (MONGO_URL=mongodb://localhost:27017, DB_NAME=donas_rock, APP_PUBLIC_URL=preview 04766f89..., EMAIL_FROM_NAME=Donas Rock Ingressos, EMERGENT_EMAIL_KEY via integration_expert) e frontend/.env. pip + yarn reinstalados; banco reseedado (32 eventos + 8 venues). Backend/frontend RUNNING; login admin, envio de e-mail e home validados.
+- Usuário colocará a chave Resend própria no painel (Configurações → Configuração de E-mail) depois.
