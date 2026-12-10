@@ -1,0 +1,1 @@
+See iteration_35 report. Playwright flow: /camarote/allegria -> add ticket -> continue (/checkout) -> /pagamento (cta-eu-aceito) -> /identificacao -> seed dr_delivery/dr_personal + window.drCreateOrder() -> /pagamento-cartao -> click li h2 'Pix' -> poll every ~40ms for #dr-processing-overlay (any frame), [data-testid=page-loader] (top), [data-testid=pix-qr-image] (pix iframe).

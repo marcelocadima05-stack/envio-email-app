@@ -1,0 +1,29 @@
+{
+  "summary": "Bug-fix verification for the duplicate loader shown when Pix is picked on /pagamento-cartao. Ran end to end with Playwright on desktop (1440x900), Android (412x915, Pixel UA, is_mobile+touch) and iOS (390x844, iPhone Safari UA). In all 3 runs the custom overlay #dr-processing-overlay / 'Processando pagamento PIX' NEVER appeared (polled every ~30ms in all frames). The URL changes to /pix about 300ms after the click/tap; that time includes about 250ms of Playwright click overhead plus the 150ms setTimeout. The app's single page-loader then shows ONCE, from about 0.6s to 1.6s, and the QR code is visible about 1.6s after the click. That is down from 2.3s+ with two loaders before. /pix shows the QR code (svg in .dr-pix-qr) and total R$ 1.116,00 (R$1.240 minus 10% PIX discount R$124), matching /pagamento-cartao. The 'Copie o código PIX' button switches to 'Código copiado!' (class dr-copied). Backend GET /api/orders/{id} returned payment_stage=pix_generated right after the Pix click (desktop run), and pix_copied after the copy click (mobile runs), as expected. Regression on /pagamento-cartao is fine: the Pix card shows the '10% OFF pagando com PIX' badge, the 'Desconto PIX (10%) -R$124,00' row and the correct total, and on click it gets the dr-selected class (blue left border rgb(2,77,223)). No console errors.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "GET /api/orders/{id}", "issue": "Pre-existing, not part of this fix. The order total stored by the backend is 1240.0 (without the PIX discount), while /pagamento-cartao and /pix show R$ 1.116,00. Confirm this is intended (the admin panel / e-mails may show the non-discounted value)."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "pix.html QR", "issue": "data-testid='pix-qr-image' named in the review request does not exist. The QR is an <svg> inside .dr-pix-qr and has no testid. Add a data-testid for testability.", "selector": ".dr-pix-qr svg", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/pix_single_loader_snippet.txt"],
+  "action_items": [
+    "Optional: add data-testid='pix-qr-image' to the QR svg/container in pix.html",
+    "Optional: confirm the backend order total should or should not include the 10% PIX discount (UI 1116 vs DB 1240)"
+  ],
+  "critical_code_review_comments": [
+    "pagamento-cartao.html L563-568: the overlay was removed and the delay lowered to 150ms. drUpdateStage uses fetch keepalive:true, so the stage POST survives the navigation (checked: payment_stage=pix_generated).",
+    "showProcessingOverlay() is still used only for the expired-reservation case (L602). It is untouched, but I did not exercise it at runtime because that needs an expired reservation token.",
+    "The remaining visual gap is the full reload (window.top.location.href) plus the React bundle and the IframePage onLoad + 350ms delay before the loader hides. Switching to SPA navigation (postMessage to the parent to call navigate('/pix')) would shave off about 300-400ms more if needed."
+  ],
+  "updated_files": ["/app/tests/pix_single_loader_snippet.txt"],
+  "success_rate": {"backend": "N/A (frontend-only request; stage API verified via curl)", "frontend": "100%"},
+  "seed_data_creation": "3 TEST orders (guest ids TEST_guest_pixloader*, email delivered@resend.dev) were created through the window.drCreateOrder() funnel helper and deleted afterwards by id via DELETE /api/admin/orders/{id} (now 404).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Funnel shortcut used: /camarote/allegria -> date-30-01-2027 -> inc-fem-30 (:visible) -> global-cart-continue -> /pagamento iframe cta-eu-aceito -> /identificacao iframe text 'Ingresso em arquivo PDF'. Then seed localStorage dr_personal + dr_guest_id and call window.drCreateOrder() in an iframe -> /pagamento-cartao. The /dados form and the /pagamento-final 'confirmar reserva' click were not driven through the UI; they were replaced by drCreateOrder (validated in earlier sessions)."
+}
