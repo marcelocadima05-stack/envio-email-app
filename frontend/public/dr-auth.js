@@ -707,6 +707,7 @@
       // Skip delivery-method icons (Ingresso Digital / PDF on /identificacao)
       if (img.closest && img.closest('.option-icon')) return;
       if (img.classList && img.classList.contains('dr-pix-logo')) return;
+      if (img.closest && img.closest('.dr-order-poster')) return;
       if (img.src && img.src.indexOf('/img/entrega-') !== -1) return;
       img.src = logoSrc;
       img.style.objectFit = 'contain';

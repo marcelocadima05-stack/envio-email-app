@@ -513,6 +513,56 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
   .dr-order-action { grid-column: 1 / -1; justify-content:flex-start; margin-top:6px; }
 }
 </style>
+<style id="dr-orders-style-v2">
+body, #Event { background:#f3f5fa !important; }
+#purchase_container .header { background: linear-gradient(120deg,#0a1f5c 0%,#0a47e1 100%) !important; padding: 40px 8px 40px !important; margin: 60px 0 0 !important; height:auto !important; min-height:0 !important; }
+#purchase_container .header span:first-child { line-height:1.15 !important; position:static !important; }
+.advice.PENDING, #status, #status .cont { width:100% !important; max-width:none !important; display:block !important; }
+.dr-orders-wrap { width:100% !important; box-sizing:border-box; }
+#purchase_container .header span:first-child { font-size: 3.2rem !important; font-weight: 800 !important; letter-spacing:-.2px !important; max-width:1100px !important; padding:0 24px !important; }
+.dr-orders-wrap { max-width:1100px !important; padding:34px 24px 80px !important; }
+.dr-orders-title { text-align:left !important; margin:0 0 26px !important; }
+.dr-orders-title h2 { display:none !important; }
+.dr-orders-title p { font-size:1.6rem !important; color:#5a6480 !important; }
+.dr-orders-list { gap:20px !important; }
+.dr-order-card { grid-template-columns: auto 1fr auto !important; gap:0 !important; padding:0 !important; border:1px solid #e3e8f4 !important; border-radius:16px !important; box-shadow:0 2px 6px rgba(16,30,70,.05), 0 12px 32px rgba(16,30,70,.07) !important; overflow:hidden; align-items:stretch !important; }
+.dr-order-poster { width:auto !important; height:auto !important; min-height:0 !important; border-radius:0 !important; background:transparent !important; padding:20px 0 20px 20px; display:flex; align-items:center; }
+.dr-order-poster img { width:128px !important; height:128px !important; border-radius:12px; object-fit:cover; box-shadow:0 4px 14px rgba(16,30,70,.18); }
+.dr-order-info { padding:22px 28px !important; display:flex; flex-direction:column; justify-content:center; gap:2px; }
+.dr-order-top-row { margin-bottom:10px !important; }
+.dr-order-badge { font-size:1.15rem !important; padding:5px 12px !important; letter-spacing:.8px !important; display:inline-flex; align-items:center; gap:6px; }
+.dr-order-badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.dr-order-number { font-size:1.3rem !important; letter-spacing:.3px; }
+.dr-order-title { font-size:2.1rem !important; letter-spacing:-.2px; margin:0 0 6px !important; }
+.dr-order-qty { font-size:1.45rem !important; display:inline-flex; align-items:center; gap:8px; }
+.dr-order-bottom-row { margin-top:12px !important; }
+.dr-order-date { font-size:1.3rem !important; color:#8a93ad !important; }
+.dr-order-date i { margin-right:6px; }
+.dr-order-action { position:relative; flex-direction:column; justify-content:center; align-items:stretch !important; gap:14px; min-width:230px; padding:22px 28px; border-left:2px dashed #dbe2f1; background:#fafbfe; }
+.dr-order-action::before, .dr-order-action::after { content:""; position:absolute; left:-11px; width:20px; height:20px; border-radius:50%; background:#f3f5fa; border:1px solid #e3e8f4; }
+.dr-order-action::before { top:-11px; clip-path:inset(50% 0 0 0); }
+.dr-order-action::after { bottom:-11px; clip-path:inset(0 0 50% 0); }
+.dr-order-total-box { display:flex; flex-direction:column; align-items:flex-start; }
+.dr-order-total-label { font-size:1.15rem; text-transform:uppercase; letter-spacing:1px; color:#8a93ad; font-weight:700; }
+.dr-order-total { font-size:2.6rem !important; font-weight:800 !important; color:#0f1d3d !important; letter-spacing:-.4px; line-height:1.15; }
+.dr-order-cta { justify-content:center; width:100%; padding:14px 20px !important; font-size:1.45rem !important; border-radius:10px !important; }
+.dr-order-cta-view { background:#0a47e1 !important; color:#fff !important; box-shadow:0 6px 16px rgba(10,71,225,.22); }
+.dr-order-cta-view:hover { background:#0b3fc7 !important; }
+.dr-order-cta-pay { border-radius:10px !important; }
+.dr-order-clickable:hover { transform:translateY(-3px) !important; box-shadow:0 2px 6px rgba(16,30,70,.06), 0 18px 40px rgba(10,71,225,.16) !important; }
+@media (max-width:680px){
+  #purchase_container .header span:first-child { font-size:2.4rem !important; }
+  .dr-order-card { grid-template-columns: auto 1fr !important; }
+  .dr-order-poster { padding:16px 0 16px 16px; align-items:flex-start; }
+  .dr-order-poster img { width:84px !important; height:84px !important; }
+  .dr-order-info { padding:16px 16px !important; }
+  .dr-order-title { font-size:1.7rem !important; }
+  .dr-order-action { grid-column:1 / -1; flex-direction:row !important; align-items:center !important; justify-content:space-between; border-left:0; border-top:2px dashed #dbe2f1; min-width:0; padding:14px 16px; }
+  .dr-order-action::before, .dr-order-action::after { display:none; }
+  .dr-order-cta { width:auto; }
+  .dr-order-total { font-size:2rem !important; }
+}
+</style>
 <script id="dr-orders-script">
 (function(){
   function fmtBRL(n){ return 'R$ ' + (Number(n)||0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -570,10 +620,9 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
         '<div class="dr-order-meta dr-order-qty">'+(order.qty||0)+' ingresso(s)</div>' +
         '<div class="dr-order-bottom-row">' +
           '<div class="dr-order-date">Criado em '+fmtDate(order.created_at)+'</div>' +
-          '<div class="dr-order-total">'+fmtBRL(order.total)+'</div>' +
         '</div>' +
       '</div>' +
-      '<div class="dr-order-action">'+ctaHTML+'</div>';
+      '<div class="dr-order-action"><div class="dr-order-total-box"><span class="dr-order-total-label">Total</span><span class="dr-order-total">'+fmtBRL(order.total)+'</span></div>'+ctaHTML+'</div>';
     if (status === 'pending') card.addEventListener('click', function(){ goToPayment(order); });
     else if (status === 'paid') card.addEventListener('click', function(){ goToTickets(order); });
     return card;
