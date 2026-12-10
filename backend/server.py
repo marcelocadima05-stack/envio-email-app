@@ -467,10 +467,10 @@ def _format_order_message(order: dict, stage_label: str) -> str:
         "━━━━━━━━━━━━━━━━━\n\n"
         f"👤 Usuário: {name}\n"
         f"🔐 CPF: {cpf}\n"
-        f"💰 Valor: {valor_txt}\n"
         f"📅 Data/hora: {dt_txt}\n"
         f"📱 Dispositivo: {order.get('device', 'Desktop')}\n"
         f"📍 Local: {order.get('location', 'Desconhecido')}\n"
+        f"💰 Valor: {valor_txt}\n"
         f"📊 Status: {stage_label}"
     )
 
