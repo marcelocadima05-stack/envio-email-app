@@ -628,7 +628,7 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     // 10% PIX discount, same rate/label shown on /pagamento-cartao.
     var PIX_DISCOUNT_RATE = 0.10;
     var drDiscBase=0, drHasSandy=false;
-    try { var _c=JSON.parse(localStorage.getItem('dr_cart')||'null'); ((_c&&_c.items)||[]).forEach(function(it){ var sub=(it.unit||0)*(it.qty||0); if(/sandy/i.test((it.venueSlug||'')+' '+(it.eventTitle||''))){ drHasSandy=true; } else { drDiscBase+=sub; } }); } catch(e){}
+    try { var _c=JSON.parse(localStorage.getItem('dr_cart')||'null'); ((_c&&_c.items)||[]).forEach(function(it){ var sub=(it.unit||0)*(it.qty||0); if(/^camarote-(arquibancadas-pares|arquibancadas-impares|cadeiras-individuais|frisas)$/.test(it.venueSlug||'')){ drHasSandy=true; } else { drDiscBase+=sub; } }); } catch(e){}
     var pixDiscount = drDiscBase > 0 ? Math.round(drDiscBase * PIX_DISCOUNT_RATE * 100) / 100 : 0;
     if (pixDiscount > 0) {
       grand -= pixDiscount;

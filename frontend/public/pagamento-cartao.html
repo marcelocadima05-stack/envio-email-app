@@ -524,15 +524,15 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     var PIX_DISCOUNT_RATE = 0.10;
     var discountBox = document.getElementById('discount');
     var drDiscBase=0, drHasSandy=false;
-    try { var _c=JSON.parse(localStorage.getItem('dr_cart')||'null'); ((_c&&_c.items)||[]).forEach(function(it){ var sub=(it.unit||0)*(it.qty||0); if(/sandy/i.test((it.venueSlug||'')+' '+(it.eventTitle||''))){ drHasSandy=true; } else { drDiscBase+=sub; } }); } catch(e){}
+    try { var _c=JSON.parse(localStorage.getItem('dr_cart')||'null'); ((_c&&_c.items)||[]).forEach(function(it){ var sub=(it.unit||0)*(it.qty||0); if(/^camarote-(arquibancadas-pares|arquibancadas-impares|cadeiras-individuais|frisas)$/.test(it.venueSlug||'')){ drHasSandy=true; } else { drDiscBase+=sub; } }); } catch(e){}
     var discount = drDiscBase > 0 ? Math.round(drDiscBase * PIX_DISCOUNT_RATE * 100) / 100 : 0;
     var _badge=document.querySelector('[data-testid="pix-discount-badge"]');
-    if(_badge){ if(drDiscBase<=0){ _badge.style.display='none'; } else if(drHasSandy){ _badge.innerHTML='<i class="fas fa-tag"></i> 10% OFF nos ingressos do Rio Carnaval'; } }
+    if(_badge){ if(drDiscBase<=0){ _badge.style.display='none'; } else if(drHasSandy){ _badge.innerHTML='<i class="fas fa-tag"></i> 10% OFF nos camarotes pagando com PIX'; } }
     if (discount > 0) {
       grand -= discount;
       if (discountBox) {
         discountBox.style.display = '';
-        discountBox.innerHTML = '<div class="resume-item-detail dr-discount-row" data-testid="pc-pix-discount"><div><i class="fas fa-tag"></i> Desconto PIX (10%)'+(drHasSandy?' · Rio Carnaval':'')+'</div><div class="price">-'+fmtBRL(discount)+'</div></div>';
+        discountBox.innerHTML = '<div class="resume-item-detail dr-discount-row" data-testid="pc-pix-discount"><div><i class="fas fa-tag"></i> Desconto PIX (10%)'+(drHasSandy?' · somente camarotes':'')+'</div><div class="price">-'+fmtBRL(discount)+'</div></div>';
       }
     } else if (discountBox) {
       discountBox.style.display = 'none';
