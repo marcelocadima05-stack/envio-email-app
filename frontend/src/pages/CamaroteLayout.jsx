@@ -33,6 +33,7 @@ export default function CamaroteLayout({
   posterImage,
   pageTitle,
   pageSubtitle,
+  maxQty = 10,
   dates,
   info,
   priceChart,
@@ -94,7 +95,7 @@ export default function CamaroteLayout({
       .join("|");
 
   const current = useMemo(() => dates.find((d) => d.id === selectedDate), [dates, selectedDate]);
-  const inc = (id) => setQty((q) => ({ ...q, [id]: Math.min((q[id] || 0) + 1, 10) }));
+  const inc = (id) => setQty((q) => ({ ...q, [id]: Math.min((q[id] || 0) + 1, maxQty) }));
   const dec = (id) => setQty((q) => ({ ...q, [id]: Math.max((q[id] || 0) - 1, 0) }));
 
   const handleSelectDate = (id) => {

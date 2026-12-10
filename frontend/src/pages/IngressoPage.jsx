@@ -87,7 +87,7 @@ const COMMON_INFO = (limitCpf, pagamento) => (
       <Row k="Local">Sambódromo da Marquês de Sapucaí.</Row>
       <Row k="Endereço">R. Marquês de Sapucaí - Santo Cristo, Rio de Janeiro - RJ, 20220-007.</Row>
       <Row k="Taxa de serviço online">sem taxa.</Row>
-      <Row k="Limite de ingressos por CPF">{limitCpf}</Row>
+      <Row k="Quantidade">{limitCpf}</Row>
       <Row k="Para compras online">{pagamento}</Row>
     </ul>
     <h3 style={H3}>CLASSIFICAÇÃO</h3>
@@ -103,12 +103,12 @@ const COMMON_INFO = (limitCpf, pagamento) => (
 );
 
 const LIMITE_INDIVIDUAL = (
-  <>4 ingressos por CPF, no total. O comprador escolhe livremente a quais dias os ingressos se referem, respeitando o limite.</>
+  <>sem limite de ingressos por compra. Escolha livremente a quantidade e os dias do desfile.</>
 );
 const MEIA_INFO = (
   <>
     <h3 style={H3}>MEIA-ENTRADA</h3>
-    <p>Será permitida <strong>1 meia-entrada por CPF</strong>. Como o ingresso é nominal e vinculado ao CPF de quem vai utilizá-lo, a meia-entrada é sempre emitida no documento da pessoa que tem direito ao benefício — estudantes, pessoas com deficiência, pessoas com 60 anos ou mais e jovens de baixa renda, conforme a legislação vigente (Lei 12.933/2013 e Lei 10.741/2003). É obrigatória a apresentação de documento comprobatório original, com foto, na entrada do evento.</p>
+    <p>A meia-entrada é válida somente para quem tem direito ao benefício — estudantes, pessoas com deficiência, pessoas com 60 anos ou mais e jovens de baixa renda, conforme a legislação vigente (Lei 12.933/2013 e Lei 10.741/2003). É obrigatória a apresentação de documento comprobatório original, com foto, na entrada do evento.</p>
   </>
 );
 
@@ -179,7 +179,7 @@ const PAGES = {
         <p><strong>Frisas — Setores 03, 05, 06, 07, 11, 12 e 13.</strong> As frisas comportam <strong>seis pessoas por noite</strong> e custam de <strong>R$ 1.835,00 a R$ 10.200,00</strong>, conforme a proximidade da pista. Valor fechado para a frisa inteira, sem taxa de serviço. Não há meia-entrada para frisas.</p>
         <h3 style={H3}>COMO FUNCIONA A VENDA</h3>
         <ul style={UL}>
-          <li>O limite é de <strong>uma frisa por CPF, por dia de desfile</strong>.</li>
+          <li>Você pode comprar <strong>quantas frisas quiser</strong>, em um ou mais dias de desfile.</li>
           <li>O pagamento das frisas é <strong>exclusivamente via PIX</strong>.</li>
           <li>As vendas permanecem abertas até o esgotamento.</li>
         </ul>
@@ -200,7 +200,7 @@ const PAGES = {
           <li><strong>Setores 03, 05 e 11:</strong> os setores 03 e 05 ficam mais perto do início do desfile; o setor 11 é mais próximo do segundo recuo da bateria e da reta final.</li>
           <li><strong>Setores 12 e 13:</strong> parte final da avenida, perto da dispersão e da Apoteose. Dividindo por 6 pessoas, saem a partir de R$ 305,83 por pessoa.</li>
         </ul>
-        {COMMON_INFO(<>1 frisa por CPF, por dia de desfile.</>, "PIX (pagamento exclusivo para frisas).")}
+        {COMMON_INFO(<>sem limite de frisas por compra. Escolha livremente a quantidade e os dias do desfile.</>, "PIX (pagamento exclusivo para frisas).")}
       </>
     ),
   },
@@ -219,6 +219,7 @@ export default function IngressoPage() {
       posterImage={page.poster}
       pageTitle={page.title}
       pageSubtitle={page.subtitle}
+      maxQty={100}
       dates={page.dates}
       info={page.info}
       venueLabel={`${page.name} — ${page.sector}`}
