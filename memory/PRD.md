@@ -239,3 +239,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - Testado em Android (412x915, 360x740, UA Chrome Android) e iOS (390x844, 375x667, UA Safari iPhone), via emulação Chromium (`/app/scripts/mobile_audit.py`, `mobile_interact.py`, `mobile_routes.py`): Home, 13 camarotes, 4 páginas /ingresso/:slug, funil (checkout, identificação, dados, pagamento, pagamento-final, pagamento-cartão, PIX) e Meus Pedidos. Sem scroll horizontal em nenhuma.
 - Correções: botões "INGRESSOS" alinhados no rodapé dos cards da Home (mobile-fixes.css §17); Meus Pedidos: faixa em branco/azul sobrando abaixo do menu + ícone do estado vazio (FontAwesome ausente → SVG); tabelas de preços de /ingresso/:slug cortadas em telas ≤412px (App.css `.ing-table`); barra do carrinho com total quebrando em 2 linhas e `safe-area` do iPhone (CartBar.jsx, viewport-fit=cover em public/index.html).
 - Limitação: não foi testado em Safari/WebKit real nem em aparelhos físicos.
+
+## Reimportação (10/Dez/2026, nova sessão)
+- Recriados backend/.env e frontend/.env (APP_PUBLIC_URL/REACT_APP_BACKEND_URL = preview 5c7d1954-...), pip + yarn instalados, banco reseedado (32 eventos + 8 venues).
+- E-mail: `email_init` (Emergent managed) provisionou `EMERGENT_EMAIL_KEY` no ambiente do backend (não gravada no .env). Teste via `/api/admin/email/test` retornou id (OK). Chave Resend própria do usuário será configurada depois (card "Configuração de E-mail" no painel).

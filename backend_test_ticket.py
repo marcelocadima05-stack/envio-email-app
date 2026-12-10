@@ -1,5 +1,5 @@
 import requests, uuid, time, json, sys
-BASE="https://email-preview-12--6921mmkb.preview.emergentagent.com/api"
+BASE="https://boas-vindas-4--4a5ytb4s.preview.emergentagent.com/api"
 gid=str(uuid.uuid4()); H={"X-Guest-Id":gid}
 body={"event_slug":"camarote-allegria","event_title":"Rio Carnaval 2027","event_subtitle":"Magia Sem Fim","venue":"Cidade do Rock","poster":"https://example.com/p.jpg","session_label":"06/02/2027","sector_name":"Camarote Allegria","qty":1,"half":0,"with_insurance":False,"subtotal":2140,"service_fee":321,"insurance_amount":0,"total":2461,"customer_name":"Teste QA","customer_email":"delivered@resend.dev","billing":{"fullName":"Teste QA","cpf":"11111111111","email":"delivered@resend.dev"}}
 r=requests.post(BASE+"/orders",json=body,headers=H); print(r.status_code, r.text[:300])
