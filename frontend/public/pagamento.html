@@ -551,9 +551,10 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     var overlay=document.createElement('div');overlay.id='dr-hamb-overlay';
     var drawer=document.createElement('nav');drawer.id='dr-hamb-drawer';drawer.setAttribute('aria-label','Menu');
     drawer.innerHTML='<button id="dr-hamb-close" type="button" aria-label="Fechar menu">\u00d7</button>'
-      +'<a href="javascript:void(0)" data-action="suporte">Suporte ao F\u00e3</a>'
-      +'<a href="javascript:void(0)" data-action="entrar">Entrar</a>'
-      +'<a href="javascript:void(0)" data-action="cadastrar">Cadastre-se</a>';
+      +'<a href="javascript:void(0)" data-action="pedidos" data-testid="mobile-menu-meus-pedidos">Meus pedidos</a>'
+      +'<a href="javascript:void(0)" data-action="perfil" data-testid="mobile-menu-meu-perfil">Meu perfil</a>'
+      +'<a href="javascript:void(0)" data-action="suporte" data-testid="mobile-menu-suporte">Suporte ao F\u00e3</a>'
+      +'<a href="javascript:void(0)" data-action="sair" data-testid="mobile-menu-sair">Sair</a>';
     document.body.appendChild(overlay);document.body.appendChild(drawer);
     function open(){overlay.classList.add('open');drawer.classList.add('open');}
     function close(){overlay.classList.remove('open');drawer.classList.remove('open');}
@@ -563,7 +564,11 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     drawer.addEventListener('click',function(ev){
       var a=ev.target.closest('a[data-action]');if(!a)return;
       var act=a.getAttribute('data-action');close();
-      if(act==='entrar'||act==='cadastrar'){var l=document.getElementById('ingresar');if(l)l.click();}
+      if(act==='pedidos' && !/\/meus-pedidos(\.html)?$/.test(window.location.pathname)){
+        var hasRes=false;
+        try{hasRes=!!(localStorage.getItem('dr_reservation_token')||localStorage.getItem('dr_guest_id'));}catch(e){}
+        if(hasRes){try{(window.top||window).location.href='/meus-pedidos';}catch(e){window.location.href='/meus-pedidos';}}
+      }
     });
   });
 })();
