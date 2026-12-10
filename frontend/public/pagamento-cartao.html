@@ -561,10 +561,11 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
         var label = hd ? hd.textContent.trim() : '';
         try { localStorage.setItem('dr_payment_method', JSON.stringify({label: label})); } catch(e){}
         if (/pix/i.test(label)) {
-          showProcessingOverlay('Processando pagamento PIX');
           try { localStorage.removeItem('dr_reservation_deadline'); } catch(e){}
           try { if (window.drUpdateStage) window.drUpdateStage('pix_generated'); } catch(err){}
-          setTimeout(function(){ window.top.location.href = '/pix'; }, 1300);
+          // Navega logo em seguida: a troca de página já mostra o único
+          // loader "Aguarde um momento" do app — sem overlay duplicado aqui.
+          setTimeout(function(){ window.top.location.href = '/pix'; }, 150);
         }
       });
     });
