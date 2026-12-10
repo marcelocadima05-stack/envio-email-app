@@ -6,7 +6,7 @@ export default function Pix() {
       src="/pix.html"
       title="Pagamento PIX - Rio Carnaval 2027"
       testId="pix-iframe"
-      subtitle="Gerando seu PIX"
+      subtitle="Gerando seu QR Code PIX"
     />
   );
 }

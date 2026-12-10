@@ -243,3 +243,9 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Reimportação (10/Dez/2026, nova sessão)
 - Recriados backend/.env e frontend/.env (APP_PUBLIC_URL/REACT_APP_BACKEND_URL = preview 5c7d1954-...), pip + yarn instalados, banco reseedado (32 eventos + 8 venues).
 - E-mail: `email_init` (Emergent managed) provisionou `EMERGENT_EMAIL_KEY` no ambiente do backend (não gravada no .env). Teste via `/api/admin/email/test` retornou id (OK). Chave Resend própria do usuário será configurada depois (card "Configuração de E-mail" no painel).
+
+## Fix: flash de /pix com valor zerado (10/Dez/2026)
+- Causa: `pix.html` é HTML estático com placeholders (`R$ 0,00`, QR fixo) preenchidos por JS só depois do load e do fetch de `/api/payment/pix-key`; em VPS (mais lenta) o usuário via o estado intermediário. O loader do React (`IframePage`) some no `onLoad` do iframe, antes do QR pronto.
+- Correção: overlay de boot (`#dr-pix-boot`) dentro de `pix.html` + classe `dr-booting` no `<html>` escondendo o resto até `window.drPixReveal()` (após o fetch da chave Pix, mín. 1s, fallback 7s). Subtítulo do loader React alinhado ("Gerando seu QR Code PIX").
+- Testado (iteration_37): sem nenhum frame com R$ 0,00 visível, com rede lenta e com falha da chave.
+- Pendente (opcional): QR placeholder estático aparece se a chave Pix não estiver configurada; título "Aguardando pagamento" fica sob a navbar no desktop.

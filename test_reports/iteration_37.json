@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the /pix boot-loader fix (pix.html #dr-pix-boot + html.dr-booting + window.drPixReveal). The fix works. In every scenario (/pix route at 1400 and 390 wide, direct /pix.html, 3s delay on /api/payment/pix-key at 1400 and 390, aborted pix-key request at 1400 and 390), whenever #dr-total-pix read 'R$ 0,00' the overlay was present and html had class dr-booting. Zero violations. Sampled every 50ms from an init script inside the iframe (plus a MutationObserver on direct /pix.html) and separately polled from Playwright every 50ms. Timings: the page reveals about 1.4s after the iframe document starts (about 2.4-3s after navigating to the React /pix route, including the React shell loader), always with total R$ 440,00 (2x200 + 80 fee - 40 PIX discount) and svg[data-testid=pix-qr-image] carrying an EMV payload with amount 440.00. With a 3s delay the loader stayed up until the QR existed (reveal 4.8-5.2s after navigation, QR present at the moment of reveal). With the request aborted the page revealed about 0.7s later instead of getting stuck. With the request hanging forever, the 7s safety fallback revealed it. Regression checks pass: both pix-countdown badges tick, the dr-copy-code button changes to 'Código copiado!', the 'Aguardando pagamento' title is present, and direct /pix.html works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "pix.html QR box when pix-key fetch fails or no key is configured", "issue": "This existed before the fix. The static HTML still has a hard-coded placeholder QR SVG (viewBox 0 0 57 57) in #qr_image and .dr-pix-qr. When the fetch fails or there is no pix_key, the page reveals with a scannable QR that is not the buyer's payment payload and shows no error message. Only clicking copy reveals the problem, via an alert. Consider removing the placeholder SVG and showing an error/retry state instead.", "selector": ".dr-pix-qr svg, #qr_image svg", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/pix desktop (1400 wide)", "issues": ["This existed before the fix. h2#dr-pix-main-title 'Aguardando pagamento' sits at y=34-59, underneath the fixed 60px navbar (nav.navbar-fixed-top), so it cannot be seen on desktop. It is visible at 390 wide (y=74)."]},
+      {"screen": "/pix React route", "issues": ["Two loaders show one after the other: first the React IframePage loader ('Aguarde um momento / Carregando o último endereço utilizado'), then the iframe's own loader ('Gerando seu QR Code PIX'). The subtitle visibly changes. Consider passing showLoader={false} or a matching subtitle to IframePage for /pix."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: remove the hard-coded placeholder QR SVG from pix.html so a failed or missing pix key never shows a fake scannable QR, and show an error state instead",
+    "Optional: on desktop, add top offset/padding so #dr-pix-main-title is not hidden under the fixed navbar",
+    "Optional: unify the React IframePage loader and the iframe boot loader on /pix to avoid the subtitle swap"
+  ],
+  "critical_code_review_comments": [
+    "Reveal depends on the fetch chain at the end of the init script. If any earlier code in that script throws, the reveal only happens through the 7s fallback, which works but is a long wait.",
+    "The boot <style> and overlay are inside body, not head. This works because they are parsed before the rest of the content.",
+    "CartContext.loadItems drops dr_cart items without venueSlug and rewrites dr_cart on mount. The cart format from the briefing (no venueSlug) was wiped to items:[] and /pix showed R$ 0,00 with a QR for amount 0.00. Real carts always carry venueSlug, but /pix has no guard against an empty cart (it generates a 0.00 PIX)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% for the fix under test (7/7 scenarios, 0 violations)"},
+  "seed_data_creation": "Set the PIX key to test@example.com through POST /api/admin/payment for the test. It was originally empty, and was restored to empty with TICKETMASTER BRASIL / SAO PAULO afterwards. dr_cart was set only in the test browser's localStorage.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "test_credentials": "admin donas / Seinao10@@ (from /app/memory/test_credentials.md) worked",
+  "context_for_next_testing_agent": "dr_cart items need a venueSlug (any slug not matching camarote-(arquibancadas-pares|...)) or CartContext wipes them. Use context.route (not page.route) to intercept the iframe's /api/payment/pix-key. The production pix_key is empty by default, so set one before testing the QR and restore it afterwards."
+}
