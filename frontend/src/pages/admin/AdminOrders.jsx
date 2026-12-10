@@ -1,13 +1,35 @@
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { Eye, ClipboardList, DollarSign, Copy, RefreshCw, Send } from "lucide-react";
+import { Eye, ClipboardList, DollarSign, Copy, RefreshCw, Send, Trash2, Ticket } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
 import OrderDetailsModal from "./OrderDetailsModal";
 import { formatOrdersTxt, downloadTxt } from "../../lib/exportOrders";
+import { formatLocation } from "../../lib/formatLocation";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FONT = '"Averta","Mulish","Helvetica Neue",Helvetica,Arial,sans-serif';
 const br = (n) => (n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function IconAction({ label, color, onClick, disabled, testid, children }) {
+  return (
+    <span className="relative inline-flex group">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        className="inline-flex items-center justify-center w-8 h-8 rounded-md text-white shadow-sm transition-transform hover:scale-105 disabled:opacity-60"
+        style={{ backgroundColor: color }}
+        data-testid={testid}
+      >
+        {children}
+      </button>
+      <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity z-20">
+        {label}
+      </span>
+    </span>
+  );
+}
 
 function OrderStatusBadge({ order }) {
   const pill = (bg, fg, label, testid) => (
@@ -189,6 +211,28 @@ export default function AdminOrders() {
     }
   };
 
+  const [sendingTicketsId, setSendingTicketsId] = useState(null);
+  const sendTicketsRow = async (o) => {
+    if (sendingTicketsId) return;
+    if (!(o.customer_email || (o.billing && o.billing.email) || "").trim()) {
+      alert("Este pedido não tem e-mail cadastrado.");
+      return;
+    }
+    const email = o.customer_email || o.billing.email;
+    const again = !!o.ticket_email_sent_at;
+    if (!window.confirm(`${again ? "Reenviar" : "Enviar"} os ingressos para ${email}?`)) return;
+    setSendingTicketsId(o.id);
+    try {
+      await axios.post(`${API}/admin/orders/${o.id}/send-tickets`, {}, { headers: adminHeaders(token) });
+      alert("Ingressos enviados com sucesso!");
+      load();
+    } catch (e) {
+      alert("Falha ao enviar ingressos: " + (e?.response?.data?.detail || e?.message || "erro"));
+    } finally {
+      setSendingTicketsId(null);
+    }
+  };
+
   const del = async (id) => {
     if (!window.confirm("Excluir este pedido? Essa ação não pode ser desfeita.")) return;
     await axios.delete(`${API}/admin/orders/${id}`, { headers: adminHeaders(token) });
@@ -365,6 +409,7 @@ export default function AdminOrders() {
               <th className="px-4 py-3 font-semibold">Cliente</th>
               <th className="px-4 py-3 font-semibold">Evento / Sessão</th>
               <th className="px-4 py-3 font-semibold">Dispositivo</th>
+              <th className="px-4 py-3 font-semibold">Localização</th>
               <th className="px-4 py-3 font-semibold">Qtd</th>
               <th className="px-4 py-3 font-semibold">Total</th>
               <th className="px-4 py-3 font-semibold">Status</th>
@@ -375,14 +420,14 @@ export default function AdminOrders() {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-400">
                   Carregando…
                 </td>
               </tr>
             )}
             {!loading && orders.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
                   Nenhum pedido.
                 </td>
               </tr>
@@ -434,6 +479,9 @@ export default function AdminOrders() {
                     );
                   })()}
                 </td>
+                <td className="px-4 py-3 text-[13px] text-gray-700 whitespace-nowrap" data-testid={`location-${o.order_number}`} title={o.location || ""}>
+                  {formatLocation(o.location)}
+                </td>
                 <td className="px-4 py-3">{o.qty}</td>
                 <td className="px-4 py-3 font-semibold">{br(o.total)}</td>
                 <td className="px-4 py-3">
@@ -442,23 +490,26 @@ export default function AdminOrders() {
                 <td className="px-4 py-3 text-[12px] text-gray-500">
                   {new Date(o.created_at).toLocaleString("pt-BR")}
                 </td>
-                <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                  <button
-                    onClick={() => view(o)}
-                    className="text-[12px] font-semibold text-white rounded px-2.5 py-1"
-                    style={{ backgroundColor: "var(--tm-blue)" }}
-                    data-testid={`view-${o.order_number}`}
-                  >
-                    Exibir
-                  </button>
-                  <button
-                    onClick={() => del(o.id)}
-                    className="text-[12px] font-semibold text-white rounded px-2.5 py-1"
-                    style={{ backgroundColor: "#d43a3a" }}
-                    data-testid={`del-${o.order_number}`}
-                  >
-                    Excluir
-                  </button>
+                <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <IconAction label="Exibir" color="var(--tm-blue)" onClick={() => view(o)} testid={`view-${o.order_number}`}>
+                      <Eye size={16} />
+                    </IconAction>
+                    {(o.customer_email || (o.billing && o.billing.email)) && (
+                      <IconAction
+                        label={o.ticket_email_sent_at ? "Reenviar ingressos" : "Enviar ingressos"}
+                        color="#ea580c"
+                        onClick={() => sendTicketsRow(o)}
+                        disabled={sendingTicketsId === o.id}
+                        testid={`send-tickets-${o.order_number}`}
+                      >
+                        <Ticket size={16} className={sendingTicketsId === o.id ? "animate-pulse" : ""} />
+                      </IconAction>
+                    )}
+                    <IconAction label="Excluir" color="#d43a3a" onClick={() => del(o.id)} testid={`del-${o.order_number}`}>
+                      <Trash2 size={16} />
+                    </IconAction>
+                  </div>
                 </td>
               </tr>
             ))}
