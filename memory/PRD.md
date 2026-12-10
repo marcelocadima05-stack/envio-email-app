@@ -218,3 +218,6 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Nova página inicial (10/Dez/2026)
 - Home antiga (`pages/Home.jsx`, `public/home.html`, `public/experiences/`) apagada. "/" agora renderiza `RioCarnaval` (iframe `/rio-carnaval.html`). `/riocarnaval`, `/compre-agora`, `/ingressos` redirecionam para "/". `CartBar` usa "/" como página Rio Carnaval. Tracking de visita continua enviando path "/riocarnaval" (label "Rio Carnaval").
+
+## Remoção Sandy & Junior (10/Dez/2026)
+- Removidas rotas /sandy-junior, /sandy-junior/nubank-parque, /sandy-junior/morumbis (páginas, sandy-junior.html, SetoresPrecos.jsx, refs em CartBar e VISIT_PAGE_LABELS). Rota catch-all `*` redireciona para "/". Site público agora só Rio Carnaval.

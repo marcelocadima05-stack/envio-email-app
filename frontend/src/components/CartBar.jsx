@@ -36,22 +36,19 @@ export default function CartBar() {
 
   const isCamarotePage = location.pathname.startsWith("/camarote/");
   const isRioCarnaval = location.pathname === "/";
-  const isSandyJunior = location.pathname === "/sandy-junior";
-  const isSandyJuniorSectorPage = location.pathname.startsWith("/sandy-junior/");
   // Only ever show once something has actually been picked — never as an
   // empty placeholder bar.
   const visible =
-    (isCamarotePage || isRioCarnaval || isSandyJunior || isSandyJuniorSectorPage) && totalQty > 0;
+    (isCamarotePage || isRioCarnaval) && totalQty > 0;
 
-  // The Rio Carnaval / Sandy & Junior pages are rendered inside an iframe
-  // (rio-carnaval.html / sandy-junior.html) — tell them to make room at the
+  // The Rio Carnaval page is rendered inside an iframe (rio-carnaval.html) — tell them to make room at the
   // bottom so our fixed bar doesn't cover their last content.
   useEffect(() => {
-    if (!isRioCarnaval && !isSandyJunior) return;
-    const testId = isRioCarnaval ? "riocarnaval-iframe" : "sandy-junior-iframe";
+    if (!isRioCarnaval) return;
+    const testId = "riocarnaval-iframe";
     const iframe = document.querySelector(`[data-testid="${testId}"]`);
     iframe?.contentWindow?.postMessage({ type: "dr-cart-bar-visible", visible }, "*");
-  }, [isRioCarnaval, isSandyJunior, visible]);
+  }, [isRioCarnaval, visible]);
 
   // Collapse the mini-cart automatically once it empties out or the bar
   // itself stops being shown (e.g. navigating to a funnel page).

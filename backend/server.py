@@ -1838,8 +1838,6 @@ class VisitPayload(BaseModel):
 VISIT_PAGE_LABELS = {
     "/riocarnaval": "Rio Carnaval",
     "/rio-carnaval.html": "Rio Carnaval",
-    "/sandy-junior": "Sandy & Junior",
-    "/sandy-junior.html": "Sandy & Junior",
 }
 HOME_PATHS = set(VISIT_PAGE_LABELS.keys())
 

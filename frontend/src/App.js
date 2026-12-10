@@ -1,9 +1,6 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import RioCarnaval from "./pages/RioCarnaval";
-import SandyJunior from "./pages/SandyJunior";
-import SandyJuniorNubankParque from "./pages/SandyJuniorNubankParque";
-import SandyJuniorMorumbis from "./pages/SandyJuniorMorumbis";
 import Checkout from "./pages/Checkout";
 import Pagamento from "./pages/Pagamento";
 import Identificacao from "./pages/Identificacao";
@@ -52,9 +49,8 @@ function App() {
             <Routes>
               <Route path="/" element={<RioCarnaval />} />
               <Route path="/riocarnaval" element={<Navigate to="/" replace />} />
-              <Route path="/sandy-junior" element={<SandyJunior />} />
-              <Route path="/sandy-junior/nubank-parque" element={<SandyJuniorNubankParque />} />
-              <Route path="/sandy-junior/morumbis" element={<SandyJuniorMorumbis />} />
+
+
               {/* Old Rio Carnaval 2027 routes — now redirect to the event page */}
               <Route path="/compre-agora" element={<Navigate to="/" replace />} />
               <Route path="/ingressos" element={<Navigate to="/" replace />} />
@@ -95,6 +91,7 @@ function App() {
                 <Route path="/donaspainel/usuarios" element={<AdminUsers />} />
                 <Route path="/donaspainel/config" element={<AdminSettings />} />
               </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <AuthModal />
             <CartBar />
