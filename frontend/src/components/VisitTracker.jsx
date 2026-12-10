@@ -25,6 +25,7 @@ export default function VisitTracker() {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    if (window.self !== window.top) return; // skip when embedded in the shell iframe
     if (lastLogged === pathname) return; // guards StrictMode double-effect
     lastLogged = pathname;
     axios

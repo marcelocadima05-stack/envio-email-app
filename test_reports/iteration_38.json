@@ -1,0 +1,30 @@
+{
+  "summary": "Tested the 'track home-page visits only' change (both backend and frontend). Backend: POST /api/visits correctly skips funnel paths (/pix,/pagamento,/checkout,/camarote/aura,/ingresso/frisas,/meus-pedidos -> {ok:true,skipped:true}, nothing stored); home aliases (/, /riocarnaval, /rio-carnaval.html) each create exactly ONE entry normalised to path '/', second call dedupes (deduped:true). GET /api/admin/visits and GET /api/admin/activity visit entries only contain path '/' with no funnel page names. 5/5 backend tests pass. Frontend: in-app navigation through /checkout,/pagamento,/pix,/meus-pedidos produced ZERO visit POSTs (incl. none from iframes). Admin dashboard (/donaspainel, donas/Seinao10@@) loads without JS errors; activity feed and Acessos modal show only 'Rio Carnaval 2027 (início)' (home label), no 'Pagamento PIX','Checkout','Camarote','Frisas' etc. One minor observation: a fresh home ('/') load fires 2 identical POST /api/visits (same visitor_id AND session_id) because VisitTracker mounts in both the React shell and the home iframe (same origin -> shared localStorage/sessionStorage). Backend dedupe collapses these to a SINGLE DB entry (views incremented), so visit counts and admin feeds remain correct.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Home visit tracking", "issue": "Fresh load of '/' fires 2 identical POST /api/visits (same visitor_id & session_id) — VisitTracker runs in both the React shell and the home iframe. Backend dedupe collapses them to 1 DB entry (views++), so counts stay correct, but the request spec expected exactly 1 POST. Harmless/inefficiency, not a data bug.", "affected_selectors": ["/api/visits"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_home_only_visits.py"],
+  "action_items": [
+    "OPTIONAL (minor): de-duplicate the home visit POST on the client so '/' fires once per load (e.g. guard VisitTracker so it does not run inside the embedded home iframe, or share the lastLogged guard). Backend already dedupes so no data is wrong."
+  ],
+  "critical_code_review_comments": [
+    "server.py log_visit normalisation + HOME_VISIT_ALIASES filter is correct; HOME_VISIT_FILTER is applied consistently to /admin/visits and /admin/activity visit entries.",
+    "VisitTracker.jsx only posts when pathname === '/' and uses a module-level lastLogged guard; guard is per-JS-context so it does not prevent the shell+iframe double post, but backend dedupe covers it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin panel /donaspainel: donas / Seinao10@@",
+  "seed_data_creation": "Created 3 transient TEST_ visit entries during backend testing; deleted all via db.visits.delete_many({session_id: /^TEST_/}) after the run. No seed/production data modified.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression tests in /app/backend/tests/test_home_only_visits.py (export REACT_APP_BACKEND_URL from frontend/.env before running pytest). The only open item is the benign double POST /api/visits on home load (shell + iframe); backend dedupe keeps DB/admin counts correct.",
+  "rca of the issue": "Feature implemented correctly. Double home POST RCA: the public home is a React shell that embeds the home page in an iframe (same origin). Both contexts mount VisitTracker and read the same localStorage/sessionStorage, so both post identical visitor_id/session_id for path '/'. Each has its own module-scope lastLogged guard, hence 2 posts. Backend session_id+path+30min dedupe merges them into one visit document (views incremented), so there is no data correctness impact."
+}

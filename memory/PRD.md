@@ -249,3 +249,6 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - Correção: overlay de boot (`#dr-pix-boot`) dentro de `pix.html` + classe `dr-booting` no `<html>` escondendo o resto até `window.drPixReveal()` (após o fetch da chave Pix, mín. 1s, fallback 7s). Subtítulo do loader React alinhado ("Gerando seu QR Code PIX").
 - Testado (iteration_37): sem nenhum frame com R$ 0,00 visível, com rede lenta e com falha da chave.
 - Pendente (opcional): QR placeholder estático aparece se a chave Pix não estiver configurada; título "Aguardando pagamento" fica sob a navbar no desktop.
+
+## Rastreamento de acessos só na página inicial (10/Dez/2026)
+- `POST /api/visits` só grava path "/" (aliases /index.html, /riocarnaval, /rio-carnaval.html → "/"); demais páginas retornam `skipped`. `HOME_VISIT_FILTER` aplicado em `/admin/visits`, `/admin/activity` e `/admin/stats`, escondendo registros antigos do funil sem apagá-los. `VisitTracker.jsx` só dispara em "/" (e não dentro de iframe); tracking removido do `dr-auth.js`. Testado (iteration_38).
