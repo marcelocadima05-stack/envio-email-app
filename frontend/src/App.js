@@ -1,6 +1,5 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Home from "./pages/Home";
 import RioCarnaval from "./pages/RioCarnaval";
 import SandyJunior from "./pages/SandyJunior";
 import SandyJuniorNubankParque from "./pages/SandyJuniorNubankParque";
@@ -51,14 +50,14 @@ function App() {
             <CartProvider>
             <ScrollToTop />
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/riocarnaval" element={<RioCarnaval />} />
+              <Route path="/" element={<RioCarnaval />} />
+              <Route path="/riocarnaval" element={<Navigate to="/" replace />} />
               <Route path="/sandy-junior" element={<SandyJunior />} />
               <Route path="/sandy-junior/nubank-parque" element={<SandyJuniorNubankParque />} />
               <Route path="/sandy-junior/morumbis" element={<SandyJuniorMorumbis />} />
               {/* Old Rio Carnaval 2027 routes — now redirect to the event page */}
-              <Route path="/compre-agora" element={<Navigate to="/riocarnaval" replace />} />
-              <Route path="/ingressos" element={<Navigate to="/riocarnaval" replace />} />
+              <Route path="/compre-agora" element={<Navigate to="/" replace />} />
+              <Route path="/ingressos" element={<Navigate to="/" replace />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/pagamento" element={<Pagamento />} />
               <Route path="/identificacao" element={<Identificacao />} />

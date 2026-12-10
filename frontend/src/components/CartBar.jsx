@@ -35,14 +35,13 @@ export default function CartBar() {
   const [expanded, setExpanded] = useState(false);
 
   const isCamarotePage = location.pathname.startsWith("/camarote/");
-  const isRioCarnaval = location.pathname === "/riocarnaval";
+  const isRioCarnaval = location.pathname === "/";
   const isSandyJunior = location.pathname === "/sandy-junior";
   const isSandyJuniorSectorPage = location.pathname.startsWith("/sandy-junior/");
-  const isHomeListing = location.pathname === "/";
   // Only ever show once something has actually been picked — never as an
   // empty placeholder bar.
   const visible =
-    (isCamarotePage || isRioCarnaval || isSandyJunior || isSandyJuniorSectorPage || isHomeListing) && totalQty > 0;
+    (isCamarotePage || isRioCarnaval || isSandyJunior || isSandyJuniorSectorPage) && totalQty > 0;
 
   // The Rio Carnaval / Sandy & Junior pages are rendered inside an iframe
   // (rio-carnaval.html / sandy-junior.html) — tell them to make room at the
