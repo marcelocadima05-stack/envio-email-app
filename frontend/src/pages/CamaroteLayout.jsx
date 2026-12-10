@@ -224,6 +224,17 @@ export default function CamaroteLayout({
           .cl-ticket-price { min-width: 0; text-align: left; }
           .cl-header-nav { gap: 10px; font-size: 12px; padding: 6px 8px; min-height: 44px; display: inline-flex; align-items: center; }
         }
+        /* Painel de datas/valores mais compacto no celular (Android/iOS) */
+        @media (max-width: 767px) {
+          .cl-inline-panel-inner { padding: 14px 14px 10px !important; }
+          .cl-inline-panel .cl-panel-title { font-size: 15px !important; }
+          .cl-inline-panel .cl-panel-venue { margin-top: 10px !important; padding: 7px 11px !important; font-size: 12px !important; }
+          .cl-inline-panel .cl-ticket-list { margin-top: 10px !important; }
+          .cl-inline-panel .cl-ticket-row { padding: 9px 0 !important; }
+          .cl-inline-panel .cl-ticket-label { font-size: 13px !important; }
+          .cl-inline-panel .cl-ticket-price { font-size: 13px !important; min-width: 88px !important; }
+          .cl-inline-panel .cl-qty-btn { width: 36px !important; height: 36px !important; font-size: 16px !important; }
+        }
         .cl-ticket-fee { font-size: 11.5px; font-weight: 500; color: #6b7280; margin-top: 2px; }
 
         /* ---- Variante "sanfona": datas em largura cheia, valores abaixo ---- */
