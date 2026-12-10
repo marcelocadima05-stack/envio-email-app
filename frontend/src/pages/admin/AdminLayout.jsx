@@ -37,13 +37,13 @@ export default function AdminLayout() {
           {!collapsed && (
             <div className="min-w-0">
               <div className="text-[10px] uppercase tracking-[0.25em] text-white/50">ticketmaster br</div>
-              <div className="mt-1 font-bold text-[18px] whitespace-nowrap">Painel Administrativo</div>
+              <div className="mt-1 font-bold text-[15px] leading-tight">Painel<br />Administrativo</div>
             </div>
           )}
           <button
             type="button"
             onClick={toggle}
-            className="p-1.5 rounded text-white/70 hover:text-white hover:bg-white/10"
+            className="shrink-0 p-1.5 rounded text-white/70 hover:text-white hover:bg-white/10"
             title={collapsed ? "Expandir menu" : "Recolher menu"}
             aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
             data-testid="admin-sidebar-toggle"
