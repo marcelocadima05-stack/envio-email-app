@@ -1129,7 +1129,7 @@
       if (txt === 'suporte ao fã') {
         if (n.tagName === 'A') { n.setAttribute('href', 'javascript:void(0)'); n.removeAttribute('target'); n.style.cursor = 'default'; }
       }
-      if (txt === 'meus pedidos' && n.tagName === 'A') {
+      if (txt === 'meus pedidos' && n.tagName === 'A' && !(n.closest && n.closest('#dr-hamb-drawer'))) {
         var hasReservation = /\/meus-pedidos\.html$/.test(window.location.pathname);
         if (!hasReservation) { try { hasReservation = !!localStorage.getItem('dr_reservation_token'); } catch(e){} }
         if (!hasReservation) { try { hasReservation = !!localStorage.getItem('dr_guest_id'); } catch(e){} }

@@ -1,0 +1,23 @@
+{
+  "summary": "Frontend-only test of the mobile hamburger drawer on the 8 funnel HTML pages (pix, pagamento-cartao, pagamento-final, checkout, meus-pedidos, dados, identificacao, pagamento), run through the React routes (iframe) on Android 412x915 (Chrome Android UA) and iOS 390x844 (iPhone Safari UA). All pages: #dr-hamb-btn is visible and opens #dr-hamb-drawer with exactly 'Meus pedidos', 'Meu perfil', 'Suporte ao Fã', 'Sair'. 'Entrar' and 'Cadastre-se' are gone. With dr_guest_id='g_test', 'Meus pedidos' closes the drawer and moves the top window to /meus-pedidos, which renders the orders page. On /meus-pedidos, 'Meus pedidos' only closes the drawer (no reload). 'Meu perfil', 'Suporte ao Fã' and 'Sair' only close the drawer (URL unchanged, no page errors). X and overlay both close it. With no reservation in localStorage, 'Meus pedidos' does nothing (same as desktop). Desktop 1440x900 on 5 pages shows the 4 header links and no visible hamburger. Regression: the Home (/, iframe) drawer and the camarote drawers (/camarote/allegria, /camarote/portela, MobileMenu.jsx) still show 'Suporte ao Fã', 'Entrar', 'Cadastre-se', and open and close fine. Found and fixed 1 bug: dr-auth.js wireLinks() also rewrote the drawer's 'Meus pedidos' link and replaced data-testid 'mobile-menu-meus-pedidos' with 'nav-meus-pedidos'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "dr-auth.js wireLinks (funnel mobile drawer)", "issue": "FIXED by testing agent: wireLinks() matches every <a> with text 'meus pedidos', including the drawer item. When a reservation or guest id existed, it overwrote data-testid='mobile-menu-meus-pedidos' with 'nav-meus-pedidos' and set href='/meus-pedidos' target=_top. Added a guard that skips elements inside #dr-hamb-drawer, since the drawer's own click handler already does the navigation.", "selector": "#dr-hamb-drawer [data-testid=mobile-menu-meus-pedidos]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The same dr-hamb-js block is copied into 8 HTML files (md5 identical). Consider moving it into one shared script (for example, next to dr-auth.js) so future changes stay in sync.",
+    "In the drawer handler, the /meus-pedidos check uses window.location.pathname, which is the iframe's path (/meus-pedidos.html). That works, but it relies on the iframe file name matching the route."
+  ],
+  "updated_files": ["/app/frontend/public/dr-auth.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100% (after the testid fix)"},
+  "seed_data_creation": "None. Only browser localStorage dr_guest_id='g_test' set via add_init_script in isolated contexts.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Funnel drawer items are injected by <script id='dr-hamb-js'> in each funnel HTML. Use page.frame_locator('iframe').first. dr-auth.js wireLinks now skips #dr-hamb-drawer. Home is also an iframe (data-testid riocarnaval-iframe) with its own drawer (Suporte/Entrar/Cadastre-se). Camarote pages use the React MobileMenu.jsx (data-testid mobile-menu-button/drawer/close)."
+}
