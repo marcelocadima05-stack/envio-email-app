@@ -460,11 +460,14 @@ def _format_order_message(order: dict, stage_label: str) -> str:
     name = order.get("customer_name") or (
         f"{billing.get('firstName','')} {billing.get('lastName','')}".strip() or "Visitante"
     )
+    total = order.get("total")
+    valor_txt = f"R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") if isinstance(total, (int, float)) else "—"
     return (
         "<b>VENDA TICKET MASTER</b>\n"
         "━━━━━━━━━━━━━━━━━\n\n"
         f"👤 Usuário: {name}\n"
         f"🔐 CPF: {cpf}\n"
+        f"💰 Valor: {valor_txt}\n"
         f"📅 Data/hora: {dt_txt}\n"
         f"📱 Dispositivo: {order.get('device', 'Desktop')}\n"
         f"📍 Local: {order.get('location', 'Desconhecido')}\n"
