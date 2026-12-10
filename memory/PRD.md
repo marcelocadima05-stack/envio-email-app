@@ -224,3 +224,4 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Seção INGRESSOS + texto movido (10/Dez/2026)
 - `rio-carnaval.html`: texto "Rio Carnaval 2027 — Viva a Sapucaí..." movido para entre o último card (Nosso) e o mapa/banner da rua. Nova seção `#dr-ingressos` (INGRESSOS) no topo, antes de CAMAROTES, com 4 cards (Arquibancadas 02/04/06/08/10, Arquibancadas 03/05/07/11, Cadeiras Individuais Setor 12, Frisas) — sem selo de esgotado. Imagens são placeholders SVG (aguardando as fotos reais do usuário); cards inertes (`data-inert`, sem link) até definir destino.
+- (10/Dez/2026) Imagens dos 4 cards INGRESSOS geradas no modelo do Box Especial (verde, azul, vinho, ameixa) em `public/ing-cards/*.jpg`, aplicadas em `rio-carnaval.html`.
