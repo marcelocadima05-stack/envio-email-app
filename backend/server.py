@@ -2591,24 +2591,60 @@ async def admin_send_tickets(order_id: str, _: dict = Depends(require_admin)):
     return {"ok": True, "sent_at": sent_at, "email_id": msg_id}
 
 
+REMIND_STATUS_KEYS = ("pendente", "gerado", "copiado", "pago")
+
+
+class RemindAllPayload(BaseModel):
+    statuses: Optional[List[str]] = None
+
+
+def _reminder_status_query(key: str) -> dict:
+    """Mongo filter for one admin-table status badge (same meaning as ui_status)."""
+    if key == "pendente":
+        return {
+            "status": "pending",
+            "payment_stage": {"$nin": ["pix_generated", "pix_copied"]},
+            "expires_at": {"$gt": datetime.now(timezone.utc).isoformat()},
+        }
+    if key == "gerado":
+        return {"status": {"$ne": "paid"}, "payment_stage": "pix_generated"}
+    if key == "copiado":
+        return {"status": {"$ne": "paid"}, "payment_stage": "pix_copied"}
+    return {"status": "paid"}
+
+
+_HAS_EMAIL = {"customer_email": {"$nin": [None, ""]}}
+
+
+@api_router.get("/admin/reminders/counts")
+async def admin_reminder_counts(_: dict = Depends(require_admin)):
+    """Per-status number of orders and how many of them have an e-mail (reminder recipients)."""
+    out = {}
+    for key in REMIND_STATUS_KEYS:
+        q = _reminder_status_query(key)
+        out[key] = {
+            "total": await db.orders.count_documents(q),
+            "with_email": await db.orders.count_documents({**q, **_HAS_EMAIL}),
+        }
+    return out
+
+
 @api_router.post("/admin/orders/remind-all")
-async def admin_send_reminder_bulk(_: dict = Depends(require_admin)):
-    """Send payment reminder e-mails to every pending, non-expired order
-    that has a customer e-mail. Returns a summary."""
-    cursor = db.orders.find({"status": "pending"}, {"_id": 0})
-    eligible = []
-    async for d in cursor:
-        if _is_pending_reminder_target(d):
-            eligible.append(d)
+async def admin_send_reminder_bulk(payload: Optional[RemindAllPayload] = None, _: dict = Depends(require_admin)):
+    """Send reminder e-mails to every order (with e-mail) in the chosen admin
+    statuses (default: only "pendente"). Paid orders get a "your tickets" mail."""
+    requested = payload.statuses if (payload and payload.statuses is not None) else ["pendente"]
+    chosen = [k for k in requested if k in REMIND_STATUS_KEYS]
+    if not chosen:
+        raise HTTPException(status_code=400, detail="Selecione ao menos um status")
+    query = {"$and": [{"$or": [_reminder_status_query(k) for k in chosen]}, _HAS_EMAIL]}
+    eligible = await db.orders.find(query, {"_id": 0}).sort("created_at", 1).to_list(5000)
     sent = 0
     failed = 0
     errors: List[dict] = []
-    # Send in small batches so Resend rate-limits don't bite.
-    for chunk_start in range(0, len(eligible), 5):
-        batch = eligible[chunk_start:chunk_start + 5]
-        results = await asyncio.gather(
-            *[_send_reminder_and_record(o) for o in batch], return_exceptions=False
-        )
+    for chunk_start in range(0, len(eligible), 10):
+        batch = eligible[chunk_start:chunk_start + 10]
+        results = await asyncio.gather(*[_send_reminder_and_record(o) for o in batch])
         for r in results:
             if r.get("ok"):
                 sent += 1
@@ -2617,6 +2653,7 @@ async def admin_send_reminder_bulk(_: dict = Depends(require_admin)):
                 errors.append({"order": r.get("id"), "error": r.get("error")})
     return {
         "ok": True,
+        "statuses": chosen,
         "eligible": len(eligible),
         "sent": sent,
         "failed": failed,

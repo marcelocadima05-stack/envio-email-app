@@ -4,6 +4,7 @@ import { Eye, RefreshCw, Send, Trash2, Ticket } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
 import OrderDetailsModal from "./OrderDetailsModal";
 import StatCards from "./StatCards";
+import ReminderModal from "./ReminderModal";
 import { formatOrdersTxt, downloadTxt } from "../../lib/exportOrders";
 import { formatLocation } from "../../lib/formatLocation";
 
@@ -222,29 +223,7 @@ export default function AdminOrders() {
     downloadTxt(`pedidos-${filter}-${stamp}.txt`, txt);
   };
 
-  const [sendingReminder, setSendingReminder] = useState(false);
-  const sendReminderAll = async () => {
-    if (
-      !window.confirm(
-        "Enviar e-mail de lembrete de pagamento para TODOS os pedidos com status PENDENTE (que ainda não geraram PIX/cartão) e e-mail cadastrado?",
-      )
-    )
-      return;
-    setSendingReminder(true);
-    try {
-      const r = await axios.post(`${API}/admin/orders/remind-all`, {}, { headers: adminHeaders(token) });
-      const { eligible = 0, sent = 0, failed = 0 } = r.data || {};
-      let msg = `Lembretes enviados: ${sent} de ${eligible}.`;
-      if (failed > 0) msg += `\n${failed} falharam (verifique o log).`;
-      if (eligible === 0) msg = "Nenhum pedido pendente com e-mail cadastrado.";
-      alert(msg);
-      load();
-    } catch (e) {
-      alert("Falha ao enviar lembretes: " + (e?.response?.data?.detail || e?.message || "erro"));
-    } finally {
-      setSendingReminder(false);
-    }
-  };
+  const [reminderOpen, setReminderOpen] = useState(false);
 
   return (
     <div className="px-8 py-8" style={{ fontFamily: FONT }}>
@@ -281,15 +260,14 @@ export default function AdminOrders() {
             <option value="pago">Pago</option>
           </select>
           <button
-            onClick={sendReminderAll}
-            disabled={sendingReminder}
-            className="px-3 py-1.5 rounded-md text-[13px] font-semibold text-white transition-colors flex items-center gap-1.5 disabled:opacity-60"
+            onClick={() => setReminderOpen(true)}
+            className="px-3 py-1.5 rounded-md text-[13px] font-semibold text-white transition-colors flex items-center gap-1.5"
             style={{ backgroundColor: "#7c3aed", border: "1px solid #7c3aed" }}
             data-testid="send-reminder-all"
-            title="Enviar lembrete de pagamento para todos os pedidos pendentes com e-mail"
+            title="Escolher os status e enviar lembrete por e-mail"
           >
-            <Send size={14} className={sendingReminder ? "animate-pulse" : ""} />
-            {sendingReminder ? "Enviando..." : "Enviar Lembrete"}
+            <Send size={14} />
+            Enviar Lembrete
           </button>
           <button
             onClick={load}
@@ -436,6 +414,7 @@ export default function AdminOrders() {
         </table>
       </div>
 
+      {reminderOpen && <ReminderModal onClose={() => setReminderOpen(false)} onDone={load} />}
       {selected && <OrderDetailsModal order={selected} onClose={() => setSelected(null)} />}
     </div>
   );

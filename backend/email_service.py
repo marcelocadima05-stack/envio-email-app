@@ -500,6 +500,31 @@ def _build_reminder_text(order: Dict[str, Any], payment_url: str) -> str:
     )
 
 
+def _build_paid_reminder_html(order: Dict[str, Any], tickets_url: str) -> str:
+    name = html.escape((order.get("customer_name") or "Cliente").strip())
+    event_title = html.escape((order.get("event_title") or "").strip())
+    order_number = html.escape(str(order.get("order_number") or ""))
+    total = _money(order.get("total"))
+    return f"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Seus ingressos</title></head>
+<body style="margin:0;padding:0;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#1f2a44;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f6;padding:28px 0;"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:10px;overflow:hidden;">
+<tr><td style="background:#024DDF;padding:26px 32px;text-align:center;">
+<h1 style="margin:0;font-size:21px;color:#fff;font-weight:700;">Seus ingressos</h1>
+<p style="margin:6px 0 0 0;color:#dbe7ff;font-size:13px;">{BRAND_NAME}</p></td></tr>
+<tr><td style="padding:28px 32px 6px;">
+<p style="margin:0 0 14px 0;font-size:16px;">Ol&aacute;, <strong>{name}</strong>!</p>
+<p style="margin:0;font-size:14px;color:#4b5a7a;line-height:1.55;">O pagamento do pedido <strong style="color:#1f2a44;">#{order_number}</strong> ({event_title}) foi confirmado &mdash; total de R$ {total}. Seus ingressos est&atilde;o dispon&iacute;veis no bot&atilde;o abaixo.</p>
+</td></tr>
+<tr><td style="padding:22px 32px 6px;text-align:center;">
+<a href="{tickets_url}" style="display:inline-block;background:#024DDF;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 32px;border-radius:8px;font-size:15px;">Ver meus ingressos</a>
+</td></tr>
+<tr><td style="padding:16px 32px 24px;text-align:center;background:#f6f8fc;border-top:1px solid #e5e9f1;">
+<p style="margin:0;color:#8a96ad;font-size:12px;">&copy; {BRAND_NAME}</p></td></tr>
+</table></td></tr></table></body></html>"""
+
+
 async def send_payment_reminder_email(order: Dict[str, Any]) -> Optional[str]:
     """
     Sends the payment-reminder email for a pending order. Returns the Resend
@@ -514,6 +539,17 @@ async def send_payment_reminder_email(order: Dict[str, Any]) -> Optional[str]:
     token = order.get("reservation_token")
     if not token:
         raise RuntimeError("reservation_token missing on order")
+
+    if order.get("status") == "paid":
+        tickets_url = f"{_public_base_url()}/api/reservations/{quote(token, safe='')}/tickets-view"
+        subject = f"Seus ingressos do pedido #{order.get('order_number','')}"
+        html_body = _build_paid_reminder_html(order, tickets_url)
+        text_body = (
+            f"Olá, {(order.get('customer_name') or 'Cliente').strip()}!\n\n"
+            f"O pagamento do pedido #{order.get('order_number','')} foi confirmado. "
+            f"Acesse seus ingressos: {tickets_url}\n"
+        )
+        return await _send_via_emergent(to=customer_email, subject=subject, html_body=html_body, text_body=text_body)
 
     payment_url = _build_payment_url(token)
     subject = f"Lembrete: finalize o pagamento do pedido #{order.get('order_number','')}"
