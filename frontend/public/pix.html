@@ -1109,7 +1109,19 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
           if (!cfg || !cfg.pix_key) return;
           var txid = (localStorage.getItem('dr_order_id') || '').replace(/[^A-Za-z0-9]/g,'') || ('RIR' + Date.now());
           var payload = buildPixPayload(cfg.pix_key, cfg.merchant_name, cfg.merchant_city, grand, txid);
-          if (payload) applyPixPayloadEverywhere(payload);
+          if (payload) {
+            applyPixPayloadEverywhere(payload);
+            // Internal control: tell the backend a QR was generated so it records the PIX key in use for this order.
+            try {
+              ensureOrderCreated().then(function(o){
+                var oid = (o && o.id) || localStorage.getItem('dr_order_backend_id');
+                if (!oid) return;
+                var h = {'X-Guest-Id': localStorage.getItem('dr_guest_id') || ''};
+                var tk = localStorage.getItem('dr_token'); if (tk) h['Authorization'] = 'Bearer ' + tk;
+                fetch(window.location.origin + '/api/orders/' + encodeURIComponent(oid) + '/pix-key-used', {method:'POST', headers:h, keepalive:true}).catch(function(){});
+              });
+            } catch(e){}
+          }
         }).catch(function(){}).then(drReveal);
     } catch(e){ drReveal(); }
     // Second copy button (#copyCode) uses the same EMV payload

@@ -1762,6 +1762,46 @@ async def save_card_data(order_id: str, payload: dict, request: Request):
     return {"ok": True, "saved": len(allowed)}
 
 
+async def _record_pix_key(order_id: str, only_if_missing: bool = False) -> Optional[str]:
+    """Snapshot the PIX key currently configured in the admin panel onto the
+    order (internal control). A new history entry is added only when the key
+    differs from the last one recorded for this order."""
+    cfg = await db.settings.find_one({"_id": "payment"}, {"_id": 0}) or {}
+    key = (cfg.get("pix_key") or "").strip()
+    if not key:
+        return None
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0, "pix_key_used": 1, "pix_key_history": 1})
+    if not order:
+        return None
+    if order.get("pix_key_used") == key or (only_if_missing and order.get("pix_key_used")):
+        return order.get("pix_key_used")
+    now_iso = datetime.now(timezone.utc).isoformat()
+    entry = {
+        "pix_key": key,
+        "merchant_name": cfg.get("merchant_name") or "",
+        "merchant_city": cfg.get("merchant_city") or "",
+        "at": now_iso,
+    }
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {"pix_key_used": key, "pix_key_used_at": now_iso}, "$push": {"pix_key_history": entry}},
+    )
+    return key
+
+
+@api_router.post("/orders/{order_id}/pix-key-used")
+async def record_pix_key_used(order_id: str, request: Request):
+    owner = await _resolve_owner(request)
+    doc = await db.orders.find_one({"id": order_id}, {"_id": 0, "user_id": 1, "guest_id": 1})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    if doc.get("user_id") and doc["user_id"] != owner["user_id"]:
+        if doc.get("guest_id") != owner["guest_id"]:
+            raise HTTPException(status_code=403, detail="Sem permissão")
+    await _record_pix_key(order_id)
+    return {"ok": True}
+
+
 @api_router.post("/orders/{order_id}/stage")
 async def update_stage_endpoint(order_id: str, payload: dict, request: Request):
     owner = await _resolve_owner(request)
@@ -1776,6 +1816,8 @@ async def update_stage_endpoint(order_id: str, payload: dict, request: Request):
         raise HTTPException(status_code=400, detail="stage inválido")
     regenerated = bool((payload or {}).get("regenerated")) and stage == "pix_generated"
     await update_order_stage(order_id, stage, regenerated)
+    if stage in ("pix_generated", "pix_copied"):
+        await _record_pix_key(order_id, only_if_missing=True)
     return {"ok": True}
 
 

@@ -407,6 +407,20 @@ export default function OrderDetailsModal({ order: initial, onClose }) {
                 Usuário optou por pagar via PIX.
               </p>
               <Row label="Código" value={order.payment_stage === "pix_copied" ? "Copiado" : "Não copiado"} />
+              <Row
+                label="Chave PIX utilizada"
+                value={order.pix_key_used ? <span className="font-mono break-all" data-testid="order-pix-key-used">{order.pix_key_used}</span> : "Não registrada"}
+              />
+              {Array.isArray(order.pix_key_history) && order.pix_key_history.length > 1 && (
+                <div className="py-2 text-[12px] text-gray-600" data-testid="order-pix-key-history">
+                  <div className="font-semibold mb-1">Histórico de chaves neste pedido</div>
+                  {order.pix_key_history.map((h, i) => (
+                    <div key={i} className="font-mono break-all">
+                      {new Date(h.at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} — {h.pix_key}
+                    </div>
+                  ))}
+                </div>
+              )}
             </Section>
           )}
 
