@@ -2025,8 +2025,12 @@ async def admin_login(payload: AdminLoginPayload):
 
 
 @api_router.get("/admin/visits")
-async def admin_list_visits(_: dict = Depends(require_admin)):
-    docs = await db.visits.find(HOME_VISIT_FILTER, {"_id": 0}).sort("created_at", -1).to_list(1000)
+async def admin_list_visits(date_from: Optional[str] = None, date_to: Optional[str] = None, _: dict = Depends(require_admin)):
+    flt = dict(HOME_VISIT_FILTER)
+    rng = _brasilia_day_range(date_from, date_to)
+    if rng:
+        flt["created_at"] = rng
+    docs = await db.visits.find(flt, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return docs
 
 
@@ -2037,8 +2041,12 @@ async def admin_clear_visits(_: dict = Depends(require_admin)):
 
 
 @api_router.get("/admin/stats")
-async def admin_stats(_: dict = Depends(require_admin)):
+async def admin_stats(date_from: Optional[str] = None, date_to: Optional[str] = None, _: dict = Depends(require_admin)):
     now = datetime.now(timezone.utc)
+    visit_filter = dict(HOME_VISIT_FILTER)
+    visit_range = _brasilia_day_range(date_from, date_to)
+    if visit_range:
+        visit_filter["created_at"] = visit_range
     total_events = await db.events.count_documents({})
     total_users = await db.users.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -2068,10 +2076,10 @@ async def admin_stats(_: dict = Depends(require_admin)):
     revenue_paid = sum(float(d.get("total", 0)) for d in paid_docs)
     # "Acessos" = unique visitors (keeps the funnel ratios meaningful);
     # total_pageviews counts every single page access logged.
-    visitor_ids = await db.visits.distinct("visitor_id", HOME_VISIT_FILTER)
-    total_visits = len([v for v in visitor_ids if v]) or await db.visits.count_documents(HOME_VISIT_FILTER)
+    visitor_ids = await db.visits.distinct("visitor_id", visit_filter)
+    total_visits = len([v for v in visitor_ids if v]) or await db.visits.count_documents(visit_filter)
     pv_agg = await db.visits.aggregate([
-        {"$match": HOME_VISIT_FILTER},
+        {"$match": visit_filter},
         {"$group": {"_id": None, "views": {"$sum": {"$ifNull": ["$views", 1]}}}}
     ]).to_list(1)
     total_pageviews = int(pv_agg[0]["views"]) if pv_agg else 0

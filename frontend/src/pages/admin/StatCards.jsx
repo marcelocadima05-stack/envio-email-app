@@ -45,14 +45,14 @@ const ORDER_MODALS = {
 };
 
 /** Five clickable stat cards; each opens a modal listing the records behind the number. */
-export default function StatCards({ stats, onClosed }) {
+export default function StatCards({ stats, onClosed, ordersQuery = "", visitsQuery = "" }) {
   const [modal, setModal] = useState(null);
   const close = () => {
     setModal(null);
     if (onClosed) onClosed();
   };
   const openOrders = (key) =>
-    setModal({ key, kind: "orders", endpoint: "/admin/orders", ...ORDER_MODALS[key] });
+    setModal({ key, kind: "orders", endpoint: `/admin/orders${ordersQuery ? `?${ordersQuery}` : ""}`, ...ORDER_MODALS[key] });
   const n = stats.total_orders || 0;
 
   return (
@@ -66,7 +66,7 @@ export default function StatCards({ stats, onClosed }) {
           icon={<Eye size={18} />}
           testid="stat-card-accesses"
           onClick={() =>
-            setModal({ key: "visits", title: "Acessos — visitas ao site", endpoint: "/admin/visits", kind: "visits", bulkDeleteEndpoint: "/admin/visits" })
+            setModal({ key: "visits", title: "Acessos — visitas ao site", endpoint: `/admin/visits${visitsQuery ? `?${visitsQuery}` : ""}`, kind: "visits", bulkDeleteEndpoint: "/admin/visits" })
           }
         />
         <StatCard

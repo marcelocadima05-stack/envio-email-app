@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import axios from "axios";
 import { Eye, RefreshCw, Send, Trash2, Ticket } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
@@ -122,6 +122,35 @@ export default function AdminOrders() {
       .catch(() => {});
   }, [token, orders.length]);
 
+  const visitsQuery = useMemo(() => {
+    const { from, to } = periodRange(period, customFrom, customTo);
+    const p = new URLSearchParams();
+    if (from) p.set("date_from", from);
+    if (to) p.set("date_to", to);
+    return p.toString();
+  }, [period, customFrom, customTo]);
+  const ordersQuery = useMemo(() => buildUrl().split("?")[1] || "", [buildUrl]);
+
+  // Order cards follow the filters applied to the list; "Acessos" follows only the period.
+  const cardStats = useMemo(() => {
+    const hasStage = (o, st) => st.includes(o.payment_stage) || (o.stage_history || []).some((h) => st.includes(h.stage));
+    const sum = (arr) => arr.reduce((n, o) => n + (parseFloat(o.total) || 0), 0);
+    const gen = orders.filter((o) => hasStage(o, ["pix_generated", "pix_copied"]));
+    const cop = orders.filter((o) => hasStage(o, ["pix_copied"]));
+    const paid = orders.filter((o) => o.status === "paid");
+    return {
+      ...stats,
+      total_orders: orders.length,
+      total_orders_value: sum(orders),
+      pix_generated_count: gen.length,
+      pix_generated_total: sum(gen),
+      pix_copied_count: cop.length,
+      pix_copied_total: sum(cop),
+      orders_paid: paid.length,
+      revenue_paid: sum(paid),
+    };
+  }, [orders, stats]);
+
   const load = useCallback(() => {
     setLoading(true);
     axios
@@ -129,10 +158,10 @@ export default function AdminOrders() {
       .then((r) => setOrders(r.data))
       .finally(() => setLoading(false));
     axios
-      .get(`${API}/admin/stats`, { headers: adminHeaders(token) })
+      .get(`${API}/admin/stats${visitsQuery ? `?${visitsQuery}` : ""}`, { headers: adminHeaders(token) })
       .then((r) => setStats({ ...STATS_DEFAULT, ...r.data }))
       .catch(() => {});
-  }, [token, buildUrl]);
+  }, [token, buildUrl, visitsQuery]);
 
   useEffect(() => {
     load();
@@ -146,12 +175,12 @@ export default function AdminOrders() {
         .then((r) => setOrders(r.data))
         .catch(() => {});
       axios
-        .get(`${API}/admin/stats`, { headers: adminHeaders(token) })
+        .get(`${API}/admin/stats${visitsQuery ? `?${visitsQuery}` : ""}`, { headers: adminHeaders(token) })
         .then((r) => setStats({ ...STATS_DEFAULT, ...r.data }))
         .catch(() => {});
     }, 1000);
     return () => clearInterval(id);
-  }, [token, buildUrl]);
+  }, [token, buildUrl, visitsQuery]);
 
   const markPaid = async (id) => {
     if (!window.confirm("Marcar este pedido como PAGO?")) return;
@@ -268,7 +297,7 @@ export default function AdminOrders() {
 
   return (
     <div className="px-8 py-8" style={{ fontFamily: FONT }}>
-      <StatCards stats={stats} />
+      <StatCards stats={cardStats} ordersQuery={ordersQuery} visitsQuery={visitsQuery} />
 
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
