@@ -2169,6 +2169,7 @@ async def admin_orders(
     _: dict = Depends(require_admin),
 ):
     query: dict = {}
+    extra: list = []  # extra conditions AND-ed together so filters never overwrite each other
     # Period filter: dates are YYYY-MM-DD in Brasília time (inclusive).
     created_range = _brasilia_day_range(date_from, date_to)
     if created_range:
@@ -2176,7 +2177,7 @@ async def admin_orders(
     if venue:
         query["venue"] = venue
     if pix_key == "__none__":
-        query["payment_stage"] = {"$in": ["pix_generated", "pix_copied"]}
+        extra.append({"payment_stage": {"$in": ["pix_generated", "pix_copied"]}})
         query["pix_key_used"] = {"$in": [None, ""]}
     elif pix_key:
         query["$or"] = [{"pix_key_used": pix_key}, {"pix_key_history.pix_key": pix_key}]
@@ -2184,11 +2185,11 @@ async def admin_orders(
     # PENDENTE (aguardando pagamento) / GERADO (PIX gerado) / COPIADO (PIX copiado) / PAGO
     if ui_status == "pendente":
         query["status"] = "pending"
-        query["payment_stage"] = {"$nin": ["pix_generated", "pix_copied"]}
+        extra.append({"payment_stage": {"$nin": ["pix_generated", "pix_copied"]}})
     elif ui_status == "gerado":
-        query["payment_stage"] = "pix_generated"
+        extra.append({"payment_stage": "pix_generated"})
     elif ui_status == "copiado":
-        query["payment_stage"] = "pix_copied"
+        extra.append({"payment_stage": "pix_copied"})
     elif ui_status == "pago":
         query["status"] = "paid"
     if method == "pix":
@@ -2211,7 +2212,7 @@ async def admin_orders(
             ]},
         ]
     if stage:
-        query["payment_stage"] = stage
+        extra.append({"payment_stage": stage})
     if status:
         # "pending" also must filter out those actually expired by time
         if status == "pending":
@@ -2220,6 +2221,8 @@ async def admin_orders(
             query["expires_at"] = {"$gt": now_iso}
         else:
             query["status"] = status
+    if extra:
+        query.setdefault("$and", []).extend(extra)
     docs = await db.orders.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     return [_apply_expiry(d) for d in docs]
 

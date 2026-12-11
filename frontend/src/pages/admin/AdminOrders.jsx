@@ -258,9 +258,10 @@ export default function AdminOrders() {
       card: "PEDIDOS — CARTÃO",
       simulation: "PEDIDOS — SIMULAÇÃO",
     };
-    const txt = formatOrdersTxt(orders, { title: titleByFilter[filter] || "PEDIDOS" });
+    const filtered = statusFilter !== "all" || period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all";
+    const txt = formatOrdersTxt(orders, { title: filtered ? "PEDIDOS FILTRADOS" : titleByFilter[filter] || "PEDIDOS" });
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    downloadTxt(`pedidos-${filter}-${stamp}.txt`, txt);
+    downloadTxt(`pedidos-${filtered ? "filtrados" : filter}-${stamp}.txt`, txt);
   };
 
   const [reminderOpen, setReminderOpen] = useState(false);
@@ -436,6 +437,7 @@ export default function AdminOrders() {
                 <td className="px-4 py-3">
                   <div className="font-semibold" style={{ color: "rgb(51,51,51)" }} data-testid={`event-title-${o.order_number}`}>
                     {o.event_title}
+                    {o.venue && <div className="text-[11.5px] text-gray-500 font-normal mt-0.5" data-testid={`order-venue-${o.order_number}`}>{o.venue}</div>}
                   </div>
                 </td>
                 <td className="px-4 py-3">

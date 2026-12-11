@@ -1,0 +1,41 @@
+{
+  "summary": "Tested the advanced filters on /donaspainel/pedidos (period, venue, PIX key, Limpar filtros, counter) in the backend (18 pytest cases) and in the UI with Playwright. Almost everything works. One backend bug: Pendente status + 'PIX sem chave registrada' returns the 10 pending orders instead of none. No orders were created, changed or deleted, and no e-mails were sent.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/admin/orders?ui_status=pendente&pix_key=__none__", "issue": "This filter pair does not combine correctly. pix_key=__none__ sets query['payment_stage']={$in:[pix_generated,pix_copied]}. Then ui_status=pendente overwrites it with {$nin:[pix_generated,pix_copied]}. The result is the 10 PENDENTE orders, which have no PIX at all, when it should be empty. Seen in the UI too: status 'Pendente' + 'PIX sem chave registrada' shows 10 PENDENTE rows. The 'stage' query param also overwrites payment_stage in the same way.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/admin/order-filters", "issue": "pix_keys counts only use pix_key_used, but the pix_key filter also matches pix_key_history.pix_key. The '(N)' count can be lower than the rows the filter returns when an order's key changed. This could not happen with the current data."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Baixar dados", "issue": "The download respects the filters (10 orders exported under pendente+__none__), but the txt header still says '# TODOS OS PEDIDOS' and the filename is pedidos-all-<stamp>.txt. Both come from the unused `filter` state, so a filtered export is labeled as the full list.", "selector": "[data-testid='download-all-orders']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Status Pendente + PIX sem chave registrada", "issue": "Shows 10 PENDENTE rows. Caused by the backend overwrite bug above.", "affected_selectors": ["[data-testid='status-filter-select']", "[data-testid='pixkey-filter-select']", "[data-testid='orders-filtered-count']"]}
+    ],
+    "design_issues": [
+      {"screen": "Pedidos filter bar", "issues": ["The Personalizado date inputs are native <input type=date> (browser picker), not the shadcn Calendar/Popover.", "The table shows event_title ('Rio Carnaval 2027'), not the venue, so after a venue filter the user cannot see in the rows which venue matched.", "While a filter change is loading, the old rows stay rendered under the 'Carregando…' row."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_orders_advanced_filters.py", "/app/test_reports/pytest/pytest_adv_filters.xml"],
+  "action_items": [
+    "server.py admin_orders: merge the payment_stage conditions instead of overwriting. For example, push each condition into query['$and'] (pix_key __none__, ui_status pendente/gerado/copiado, stage), so that ui_status=pendente&pix_key=__none__ returns [].",
+    "AdminOrders.downloadAll: build the title and filename from the active filters (period/venue/key/status), or at least label the export as 'PEDIDOS FILTRADOS' when a filter is active.",
+    "Optional: count pix_key_history keys in /admin/order-filters so the counts match the filter; use the shadcn Calendar for custom dates."
+  ],
+  "critical_code_review_comments": [
+    "admin_orders builds the query by assigning dict keys (payment_stage, status, $and). Filters on the same field clobber each other: pix __none__ vs ui_status vs stage, and method=simulation reassigns $and. Use a list of conditions combined with $and.",
+    "The 1s auto-refresh interval and load() can race. An in-flight request sent with the old URL may resolve after the new filter's request and briefly show stale rows. Consider an AbortController or a request-id guard.",
+    "The date range is a string compare on ISO created_at. This works with the current '+00:00' isoformat values, but would break for records stored with a 'Z' suffix or as BSON dates.",
+    "There is no validation that date_from <= date_to; an inverted range silently returns 0 rows (acceptable, but a hint in the UI would help).",
+    "AdminOrders.jsx is 547 lines; the filter bar could move into its own component."
+  ],
+  "updated_files": ["/app/backend/tests/test_orders_advanced_filters.py"],
+  "success_rate": {"backend": "94% (17/18)", "frontend": "95% (all flows work except the pendente+__none__ combination)"},
+  "seed_data_creation": "None. Nothing was created, modified or deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Data at test time: 22 orders. 11 on 2026-12-10 BRT (10 Cidade do Rock + 1 Arquibancadas 02; 10 pix_generated + 1 pix_copied, none with a key), 11 on 2026-12-11 BRT (10 pending seed orders created at 22:36 UTC + paid order 77512317 with pix_key_used=danielmmm950@gmail.com, payment_method=manual). Results that worked: Hoje=11, Ontem=11, 7d/30d=22; custom from=to, only from and only to correct; empty range shows 'Nenhum pedido.' and '0 pedidos na lista'; venue options and counts correct; key filter gives 1 PAGO row; __none__ gives 11 rows, all GERADO/COPIADO; method=pix + pix_key both apply; Limpar filtros resets period/venue/key, keeps status, and only appears when a filter is active; auto-refresh keeps the filters; stat cards stay global. Run: pytest tests/test_orders_advanced_filters.py -p no:xdist."
+}

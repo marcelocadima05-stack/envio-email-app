@@ -263,3 +263,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Modal "Enviar Lembrete" com seleção de status (11/Dez/2026)
 - `ReminderModal.jsx`: checkboxes Pendente/Gerado/Copiado/Pago (contagens de `GET /api/admin/reminders/counts`), botão Enviar → `POST /api/admin/orders/remind-all` com `{statuses:[...]}` (sem body = só pendente; lista vazia = 400). Pago recebe e-mail "Seus ingressos" (`_build_paid_reminder_html`) em vez de cobrança. Falha de envio não sobrescreve `last_reminder_at`; erro 429 mostra mensagem amigável.
 - Testado (iteration_42): UI e API ok; envio real não confirmado porque a chave provisória Emergent estava em rate limit (429) durante todo o teste. Com a chave Resend própria o limite não se aplica.
+
+## Filtros avançados em Pedidos (11/Dez/2026)
+- `GET /api/admin/orders` ganhou `date_from`/`date_to` (AAAA-MM-DD, horário de Brasília), `venue`, `pix_key` (inclui `__none__` = PIX sem chave registrada); condições de estágio agora combinadas via `$and` (sem sobrescrever). `GET /api/admin/order-filters` alimenta os selects. UI: barra com Período (Hoje/Ontem/7d/30d/Personalizado), Evento/Local, Chave PIX, "Limpar filtros", contador; "Baixar dados" rotula "PEDIDOS FILTRADOS" quando há filtro. Testado (iteration_43) + correção do conflito pendente×sem-chave verificada por curl.
+- Conhecido: contagem "(N)" do select de chave PIX só considera `pix_key_used` (não o histórico).
