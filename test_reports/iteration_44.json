@@ -1,0 +1,32 @@
+{
+  "summary": "Tested whether the stat cards on /donaspainel/pedidos follow the filters. Backend: 13/13 pytest pass. UI: with no filter the cards match GET /api/admin/stats (26 visitors/32 pageviews, R$19.984,50 for 22 orders, R$12.424,50 for 12 PIX gerados, R$6.192,00 for 2 copiados, R$5.712,00 for 1 pago). PIX key filter (danielmmm950@gmail.com): subtitle '1 pedido', all four order cards R$5.712,00, Pagos 1. Status Pendente: 10 pedidos / R$7.560,00, generated, copied and paid all 0. Gerado: 10 / R$6.232,50, copied and paid 0. Copiado: 1 / R$480. Pago: 1 / R$5.712. In every case the cards match the table rows (count and sum of the Total column). Hoje: Acessos 3, 11 orders, R$13.272. Ontem: Acessos 24, 11 orders, R$6.712,50. 7d: global. Custom 2020 range: all zeros. Custom 2026-12-10: same as Ontem. Limpar filtros brings back the global numbers. Modals with venue=Cidade do Rock + Ontem call /admin/orders?date_from=2026-12-10&date_to=2026-12-10&venue=Cidade+do+Rock and /admin/visits?date_from=...&date_to=.... Modal row counts: Total 10 (= card subtitle), Gerados 10, Copiados 1, Pagos 0. Dashboard cards stay global and their modals open. No orders or visits were changed and no emails were sent.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "StatCards Acessos modal (AdminListModal bulkDeleteEndpoint)", "issue": "With a period filter on, the Acessos modal shows only the visits in that period, but the 'Limpar tudo' button still calls DELETE /api/admin/visits, which deletes ALL visits. The confirm text says 'Limpar TODOS os N itens' using the filtered N, so the admin is misled and could lose data. Not clicked during testing.", "selector": "[data-testid='list-modal-clear-all']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Acessos card vs modal", "issue": "The card counts unique visitor_ids but the modal lists visit rows, so the numbers differ: Ontem card 24 vs modal 26 rows; Dashboard card 26 vs modal 29 rows. This was already the case before this change, but users may read it as a mismatch.", "affected_selectors": ["stat-card-accesses-value", "list-modal"]}
+    ],
+    "design_issues": [
+      {"screen": "/donaspainel/pedidos", "issues": ["Custom period uses native <input type=date> instead of the shadcn calendar (minor).", "The 'Criado em' column shows browser local time while the modal shows Brasília time. Same order: 20:14:55 in the table vs 17:14:55 in the modal when the browser is not in BRT."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_stat_cards_filters.py", "/app/test_reports/pytest/pytest_iter44.xml"],
+  "action_items": [
+    "When a period filter is on, hide the Acessos modal 'Limpar tudo' button or make it delete only the filtered visits (DELETE /admin/visits with date_from/date_to), and fix the confirm text",
+    "Optional: show the unique-visitor count in the Acessos modal header, or group rows by visitor, so the modal matches the card"
+  ],
+  "critical_code_review_comments": [
+    "AdminOrders.jsx polls /admin/orders and /admin/stats every 1s. With cardStats now computed on the client, /admin/stats only feeds total_visits/pageviews, yet it still runs every order aggregation on every poll. A lighter visits-only endpoint or a slower interval would cut the load.",
+    "The ui_status 'gerado'/'copiado' filters do not check expiry. The badge logic matches this (expired orders show GERADO), so it is consistent.",
+    "/admin/visits is capped at 1000 rows by to_list(1000), so modal counts can be cut off on large ranges."
+  ],
+  "updated_files": ["/app/backend/tests/test_stat_cards_filters.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% (requested flows); 1 medium-severity side issue"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Data on 2026-12-11 BRT: 22 orders (10 pending seed orders from today belong to the owner; 1 paid with pix key danielmmm950@gmail.com, today; 11 expired from 2026-12-10, of which 10 are Cidade do Rock). Visits: 26 unique / 32 pageviews in total; today 3, yesterday 24. The tests are read-only.",
+  "test_credentials": "donas / Seinao10@@ (from /app/memory/test_credentials.md)"
+}

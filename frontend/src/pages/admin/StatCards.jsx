@@ -66,7 +66,7 @@ export default function StatCards({ stats, onClosed, ordersQuery = "", visitsQue
           icon={<Eye size={18} />}
           testid="stat-card-accesses"
           onClick={() =>
-            setModal({ key: "visits", title: "Acessos — visitas ao site", endpoint: `/admin/visits${visitsQuery ? `?${visitsQuery}` : ""}`, kind: "visits", bulkDeleteEndpoint: "/admin/visits" })
+            setModal({ key: "visits", title: "Acessos — visitas ao site", endpoint: `/admin/visits${visitsQuery ? `?${visitsQuery}` : ""}`, kind: "visits", bulkDeleteEndpoint: `/admin/visits${visitsQuery ? `?${visitsQuery}` : ""}` })
           }
         />
         <StatCard

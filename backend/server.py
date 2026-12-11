@@ -2035,8 +2035,12 @@ async def admin_list_visits(date_from: Optional[str] = None, date_to: Optional[s
 
 
 @api_router.delete("/admin/visits")
-async def admin_clear_visits(_: dict = Depends(require_admin)):
-    res = await db.visits.delete_many({})
+async def admin_clear_visits(date_from: Optional[str] = None, date_to: Optional[str] = None, _: dict = Depends(require_admin)):
+    flt: dict = {}
+    rng = _brasilia_day_range(date_from, date_to)
+    if rng:
+        flt["created_at"] = rng
+    res = await db.visits.delete_many(flt)
     return {"ok": True, "deleted": res.deleted_count}
 
 
