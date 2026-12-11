@@ -2118,15 +2118,68 @@ async def admin_stats(_: dict = Depends(require_admin)):
     }
 
 
+def _brasilia_day_range(date_from: Optional[str], date_to: Optional[str]) -> Optional[dict]:
+    """Turn YYYY-MM-DD bounds (Brasília time, inclusive) into a created_at ISO range (UTC)."""
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("America/Sao_Paulo")
+    rng: dict = {}
+    try:
+        if date_from:
+            d = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=tz)
+            rng["$gte"] = d.astimezone(timezone.utc).isoformat()
+        if date_to:
+            d = datetime.strptime(date_to, "%Y-%m-%d").replace(tzinfo=tz) + timedelta(days=1)
+            rng["$lt"] = d.astimezone(timezone.utc).isoformat()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Data inválida (use AAAA-MM-DD)")
+    return rng or None
+
+
+@api_router.get("/admin/order-filters")
+async def admin_order_filters(_: dict = Depends(require_admin)):
+    """Distinct venues and PIX keys found on orders, to populate the filter selects."""
+    venues = await db.orders.aggregate([
+        {"$match": {"venue": {"$nin": [None, ""]}}},
+        {"$group": {"_id": "$venue", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+    ]).to_list(200)
+    keys = await db.orders.aggregate([
+        {"$match": {"pix_key_used": {"$nin": [None, ""]}}},
+        {"$group": {"_id": "$pix_key_used", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+    ]).to_list(200)
+    no_key = await db.orders.count_documents({"payment_stage": {"$in": ["pix_generated", "pix_copied"]}, "pix_key_used": {"$in": [None, ""]}})
+    return {
+        "venues": [{"value": v["_id"], "count": v["count"]} for v in venues],
+        "pix_keys": [{"value": k["_id"], "count": k["count"]} for k in keys],
+        "pix_without_key": no_key,
+    }
+
+
 @api_router.get("/admin/orders")
 async def admin_orders(
     method: Optional[str] = None,
     status: Optional[str] = None,
     stage: Optional[str] = None,
     ui_status: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    venue: Optional[str] = None,
+    pix_key: Optional[str] = None,
     _: dict = Depends(require_admin),
 ):
     query: dict = {}
+    # Period filter: dates are YYYY-MM-DD in Brasília time (inclusive).
+    created_range = _brasilia_day_range(date_from, date_to)
+    if created_range:
+        query["created_at"] = created_range
+    if venue:
+        query["venue"] = venue
+    if pix_key == "__none__":
+        query["payment_stage"] = {"$in": ["pix_generated", "pix_copied"]}
+        query["pix_key_used"] = {"$in": [None, ""]}
+    elif pix_key:
+        query["$or"] = [{"pix_key_used": pix_key}, {"pix_key_history.pix_key": pix_key}]
     # ui_status mirrors the status badge shown in the admin table:
     # PENDENTE (aguardando pagamento) / GERADO (PIX gerado) / COPIADO (PIX copiado) / PAGO
     if ui_status == "pendente":
@@ -2139,15 +2192,15 @@ async def admin_orders(
     elif ui_status == "pago":
         query["status"] = "paid"
     if method == "pix":
-        query["$or"] = [
+        query.setdefault("$and", []).append({"$or": [
             {"payment_method": "pix"},
             {"payment_stage": {"$in": ["pix_generated", "pix_copied"]}},
-        ]
+        ]})
     elif method == "card":
-        query["$or"] = [
+        query.setdefault("$and", []).append({"$or": [
             {"payment_method": "card"},
             {"payment_stage": {"$in": ["card_processing", "card_code_request", "card_declined", "switched_to_pix", "switched_to_card"]}},
-        ]
+        ]})
     elif method == "simulation":
         # Pedidos que ficaram só na simulação: sem método e sem estágio de pagamento
         query["payment_method"] = {"$in": [None, ""]}

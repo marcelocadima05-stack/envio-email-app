@@ -64,6 +64,28 @@ const STATS_DEFAULT = {
   pix_copied_total: 0,
 };
 
+const pad2 = (n) => String(n).padStart(2, "0");
+// Dates are computed in Brasília time so "Hoje" matches the admin's calendar day.
+const brToday = () => {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  return new Date(`${p}T12:00:00`);
+};
+const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const shiftDays = (d, n) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+function periodRange(period, customFrom, customTo) {
+  const today = brToday();
+  if (period === "today") return { from: ymd(today), to: ymd(today) };
+  if (period === "yesterday") return { from: ymd(shiftDays(today, -1)), to: ymd(shiftDays(today, -1)) };
+  if (period === "7d") return { from: ymd(shiftDays(today, -6)), to: ymd(today) };
+  if (period === "30d") return { from: ymd(shiftDays(today, -29)), to: ymd(today) };
+  if (period === "custom") return { from: customFrom, to: customTo };
+  return { from: "", to: "" };
+}
+
 export default function AdminOrders() {
   const { token } = useAdminAuth();
   const [orders, setOrders] = useState([]);
@@ -73,14 +95,32 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [codeText, setCodeText] = useState("");
+  const [period, setPeriod] = useState("all");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const [venueFilter, setVenueFilter] = useState("all");
+  const [pixKeyFilter, setPixKeyFilter] = useState("all");
+  const [options, setOptions] = useState({ venues: [], pix_keys: [], pix_without_key: 0 });
 
   const buildUrl = useCallback(() => {
     const params = new URLSearchParams();
     if (filter !== "all") params.set("method", filter);
     if (statusFilter !== "all") params.set("ui_status", statusFilter);
+    const { from, to } = periodRange(period, customFrom, customTo);
+    if (from) params.set("date_from", from);
+    if (to) params.set("date_to", to);
+    if (venueFilter !== "all") params.set("venue", venueFilter);
+    if (pixKeyFilter !== "all") params.set("pix_key", pixKeyFilter);
     const qs = params.toString();
     return qs ? `${API}/admin/orders?${qs}` : `${API}/admin/orders`;
-  }, [filter, statusFilter]);
+  }, [filter, statusFilter, period, customFrom, customTo, venueFilter, pixKeyFilter]);
+
+  useEffect(() => {
+    axios
+      .get(`${API}/admin/order-filters`, { headers: adminHeaders(token) })
+      .then((r) => setOptions(r.data))
+      .catch(() => {});
+  }, [token, orders.length]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -229,7 +269,7 @@ export default function AdminOrders() {
     <div className="px-8 py-8" style={{ fontFamily: FONT }}>
       <StatCards stats={stats} />
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
           <h1 className="font-bold" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
             Pedidos
@@ -297,6 +337,50 @@ export default function AdminOrders() {
             Limpar dados
           </button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mb-4" data-testid="orders-advanced-filters">
+        <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="period-filter-select" title="Filtrar por data de criação">
+          <option value="all">Todo o período</option>
+          <option value="today">Hoje</option>
+          <option value="yesterday">Ontem</option>
+          <option value="7d">Últimos 7 dias</option>
+          <option value="30d">Últimos 30 dias</option>
+          <option value="custom">Personalizado…</option>
+        </select>
+        {period === "custom" && (
+          <>
+            <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="px-2 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db" }} data-testid="period-from-input" aria-label="Data inicial" />
+            <span className="text-[13px] text-gray-500">até</span>
+            <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="px-2 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db" }} data-testid="period-to-input" aria-label="Data final" />
+          </>
+        )}
+        <select value={venueFilter} onChange={(e) => setVenueFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-[320px]" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="venue-filter-select" title="Filtrar por evento / local">
+          <option value="all">Todos os eventos / locais</option>
+          {options.venues.map((v) => (
+            <option key={v.value} value={v.value}>{v.value} ({v.count})</option>
+          ))}
+        </select>
+        <select value={pixKeyFilter} onChange={(e) => setPixKeyFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-[300px]" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="pixkey-filter-select" title="Filtrar pela chave PIX usada no QR Code">
+          <option value="all">Todas as chaves PIX</option>
+          {options.pix_keys.map((k) => (
+            <option key={k.value} value={k.value}>{k.value} ({k.count})</option>
+          ))}
+          {options.pix_without_key > 0 && <option value="__none__">PIX sem chave registrada ({options.pix_without_key})</option>}
+        </select>
+        {(period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all") && (
+          <button
+            onClick={() => { setPeriod("all"); setCustomFrom(""); setCustomTo(""); setVenueFilter("all"); setPixKeyFilter("all"); }}
+            className="px-3 py-1.5 rounded-md text-[13px] font-semibold"
+            style={{ color: "#b91c1c", border: "1px solid #fecaca", backgroundColor: "#fff" }}
+            data-testid="clear-advanced-filters"
+          >
+            Limpar filtros
+          </button>
+        )}
+        <span className="text-[13px] ml-auto" style={{ color: "#6b7280" }} data-testid="orders-filtered-count">
+          {orders.length} pedido{orders.length === 1 ? "" : "s"} na lista
+        </span>
       </div>
 
       <div className="bg-white rounded-md shadow-sm overflow-x-auto">
