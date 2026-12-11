@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { Eye, ClipboardList, DollarSign, Copy, RefreshCw, Send, Trash2, Ticket } from "lucide-react";
+import { Eye, RefreshCw, Send, Trash2, Ticket } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
 import OrderDetailsModal from "./OrderDetailsModal";
+import StatCards from "./StatCards";
 import { formatOrdersTxt, downloadTxt } from "../../lib/exportOrders";
 import { formatLocation } from "../../lib/formatLocation";
 
@@ -61,54 +62,6 @@ const STATS_DEFAULT = {
   pix_copied_count: 0,
   pix_copied_total: 0,
 };
-
-function StatCard({ label, value, subtitle, color, icon, testid }) {
-  return (
-    <div
-      className="relative bg-white rounded-2xl shadow-sm pt-5 pb-6 px-6 overflow-hidden"
-      style={{ minHeight: 168 }}
-      data-testid={testid}
-    >
-      {/* Top label + icon */}
-      <div className="flex items-start justify-between">
-        <span
-          className="uppercase tracking-wider text-[12px] font-semibold"
-          style={{ color: "#6b7280", letterSpacing: "0.08em" }}
-        >
-          {label}
-        </span>
-        <span
-          className="flex items-center justify-center rounded-xl"
-          style={{
-            width: 38,
-            height: 38,
-            backgroundColor: color.iconBg,
-            color: color.iconFg,
-          }}
-        >
-          {icon}
-        </span>
-      </div>
-      {/* Big value */}
-      <div
-        className="mt-4 font-extrabold leading-none"
-        style={{ fontSize: 36, color: "#111827", letterSpacing: "-0.02em" }}
-        data-testid={`${testid}-value`}
-      >
-        {value}
-      </div>
-      {/* Subtitle */}
-      <div className="mt-3 text-[13px]" style={{ color: "#6b7280" }} data-testid={`${testid}-subtitle`}>
-        {subtitle}
-      </div>
-      {/* Bottom accent bar */}
-      <div
-        className="absolute bottom-0 left-0 right-0"
-        style={{ height: 4, backgroundColor: color.bar }}
-      />
-    </div>
-  );
-}
 
 export default function AdminOrders() {
   const { token } = useAdminAuth();
@@ -295,41 +248,7 @@ export default function AdminOrders() {
 
   return (
     <div className="px-8 py-8" style={{ fontFamily: FONT }}>
-      {/* ---- Stat cards ---- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard
-          label="Acessos"
-          value={(stats.total_visits || 0).toLocaleString("pt-BR")}
-          subtitle={`Visitantes únicos • ${(stats.total_pageviews || 0).toLocaleString("pt-BR")} páginas vistas`}
-          color={{ iconBg: "#ede9fe", iconFg: "#7c3aed", bar: "#8b5cf6" }}
-          icon={<Eye size={18} />}
-          testid="stat-card-accesses"
-        />
-        <StatCard
-          label="Total de pedidos"
-          value={br(stats.total_orders_value)}
-          subtitle={`${stats.total_orders || 0} pedido${(stats.total_orders || 0) === 1 ? "" : "s"}`}
-          color={{ iconBg: "#dbeafe", iconFg: "#1d4ed8", bar: "#3b82f6" }}
-          icon={<ClipboardList size={18} />}
-          testid="stat-card-orders"
-        />
-        <StatCard
-          label="Valor total gerado"
-          value={br(stats.pix_generated_total)}
-          subtitle={`${stats.pix_generated_count || 0} PIX gerado(s)`}
-          color={{ iconBg: "#dcfce7", iconFg: "#15803d", bar: "#22c55e" }}
-          icon={<DollarSign size={18} />}
-          testid="stat-card-pix-generated"
-        />
-        <StatCard
-          label="PIX copiados"
-          value={br(stats.pix_copied_total)}
-          subtitle={`${stats.pix_copied_count || 0} pix copiados`}
-          color={{ iconBg: "#ffedd5", iconFg: "#c2410c", bar: "#f97316" }}
-          icon={<Copy size={18} />}
-          testid="stat-card-pix-copied"
-        />
-      </div>
+      <StatCards stats={stats} />
 
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">

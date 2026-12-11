@@ -23,9 +23,10 @@ const fmtBrasilia = (iso) => {
  *  kind: "visits" | "orders" | "users"
  *  deleteEndpoint?: when row has ID to delete, fn(id) => url
  *  bulkDeleteEndpoint?: string (DELETE URL) for "limpar tudo"
+ *  filterFn?: (item) => boolean, client-side filter applied to the loaded list
  *  onClose
  */
-export default function AdminListModal({ title, endpoint, kind, deleteEndpoint, bulkDeleteEndpoint, onClose }) {
+export default function AdminListModal({ title, endpoint, kind, deleteEndpoint, bulkDeleteEndpoint, filterFn, onClose }) {
   const { token } = useAdminAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +35,10 @@ export default function AdminListModal({ title, endpoint, kind, deleteEndpoint, 
     setLoading(true);
     axios
       .get(`${API}${endpoint}`, { headers: adminHeaders(token) })
-      .then((r) => setItems(r.data || []))
+      .then((r) => {
+        const data = r.data || [];
+        setItems(filterFn ? data.filter(filterFn) : data);
+      })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   };
