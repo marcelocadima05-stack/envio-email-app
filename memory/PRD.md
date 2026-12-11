@@ -256,3 +256,6 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Cards do painel clicáveis + card "Pagos" (11/Dez/2026)
 - Novo `pages/admin/StatCards.jsx` (usado em Dashboard e Pedidos): 5 cards (Acessos, Total de pedidos, Valor total gerado, PIX copiados, Pagos), todos abrem `AdminListModal` com a lista correspondente (`filterFn` novo no modal filtra pedidos por stage/status). Grid responsivo auto-fit. `/admin/orders` agora retorna até 5000 pedidos. Testado (iteration_39).
 - Pendências conhecidas (já existiam): sidebar do admin não colapsa no mobile; toolbar de Pedidos estoura em ~1280px.
+
+## Chave PIX registrada por pedido (11/Dez/2026)
+- Backend: `_record_pix_key` grava `pix_key_used`, `pix_key_used_at` e `pix_key_history` (nova entrada só se a chave mudar) no pedido; `POST /api/orders/{id}/pix-key-used` (dono do pedido) chamado por `pix.html` logo após renderizar o QR; fallback em `/stage` (pix_generated/pix_copied). Modal do admin mostra "Chave PIX utilizada" + histórico. Pedidos antigos: "Não registrada". Testado (iteration_40/41, pytest `tests/test_pix_key_used.py`).

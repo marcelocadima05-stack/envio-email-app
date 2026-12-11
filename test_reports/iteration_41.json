@@ -1,0 +1,28 @@
+{
+  "summary": "Browser (Playwright) check of the per-order PIX key record. All 4 scenarios pass: (1) with key chave-um, a test order opened on /pix -> POST /pix-key-used 200 -> the admin modal shows 'Chave PIX utilizada: chave-um@teste.com'. (2) after switching to chave-dois, a second order shows chave-dois and the first order still shows chave-um, with no history block. (3) reopening /pix for the first order changes it to chave-dois, and the history block (order-pix-key-history) lists both keys in order. (4) the older existing order #15417525 (pix_generated, nothing recorded) shows 'Não registrada'. The bug from iteration 40 (key never saved) is fixed. Cleanup: the PIX key was set back to '' (its original value) and both test orders were deleted by id (200).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "OrderDetailsModal", "issue": "Pressing Escape does not close the modal. Only the X and Fechar buttons close it.", "selector": "order details modal", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "OrderDetailsModal - Pagamento PIX", "issues": ["History timestamps are shown in America/Sao_Paulo time (15:48), but the Histórico de transições section and the Criado em column of the order list show browser-local time (18:48) for the same moment. Use one time zone throughout."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pix_key_used.py"],
+  "action_items": [
+    "Optional: show the same time zone in pix_key_history and in the other timestamps of the modal",
+    "Optional: close OrderDetailsModal on Escape"
+  ],
+  "critical_code_review_comments": [
+    "_record_pix_key reads the key and then writes it as two separate steps (not atomic). Two /pix loads at the same moment could add the same history entry twice. Low risk.",
+    "The PIX section only shows when the order type resolves to pix, so a card order never shows the recorded key even if a QR was generated earlier. Acceptable, but worth knowing."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not re-run (frontend only)", "frontend": "100% (5/5 checks)"},
+  "seed_data_creation": "2 TEST_PixKey orders were created and then deleted by id. The PIX key was temporarily changed and restored to ''. Opening /pix may have added visit or funnel events.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Original PIX key = ''. Flow: create the order via the API with an X-Guest-Id header, then on the app's origin set localStorage dr_cart, dr_guest_id, dr_order_backend_id and dr_order_id. Wait for the /pix-key-used response on /pix, then open /donaspainel/pedidos and click [data-testid=view-{order_number}]. Existing order 15417525 has no key recorded (used for the 'Não registrada' check)."
+}
