@@ -259,3 +259,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Chave PIX registrada por pedido (11/Dez/2026)
 - Backend: `_record_pix_key` grava `pix_key_used`, `pix_key_used_at` e `pix_key_history` (nova entrada só se a chave mudar) no pedido; `POST /api/orders/{id}/pix-key-used` (dono do pedido) chamado por `pix.html` logo após renderizar o QR; fallback em `/stage` (pix_generated/pix_copied). Modal do admin mostra "Chave PIX utilizada" + histórico. Pedidos antigos: "Não registrada". Testado (iteration_40/41, pytest `tests/test_pix_key_used.py`).
+
+## Modal "Enviar Lembrete" com seleção de status (11/Dez/2026)
+- `ReminderModal.jsx`: checkboxes Pendente/Gerado/Copiado/Pago (contagens de `GET /api/admin/reminders/counts`), botão Enviar → `POST /api/admin/orders/remind-all` com `{statuses:[...]}` (sem body = só pendente; lista vazia = 400). Pago recebe e-mail "Seus ingressos" (`_build_paid_reminder_html`) em vez de cobrança. Falha de envio não sobrescreve `last_reminder_at`; erro 429 mostra mensagem amigável.
+- Testado (iteration_42): UI e API ok; envio real não confirmado porque a chave provisória Emergent estava em rate limit (429) durante todo o teste. Com a chave Resend própria o limite não se aplica.

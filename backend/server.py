@@ -2526,7 +2526,7 @@ async def _send_reminder_and_record(order: dict) -> dict:
         try:
             await db.orders.update_one(
                 {"id": oid},
-                {"$set": {"last_reminder_error": str(exc)[:500], "last_reminder_at": now_iso}},
+                {"$set": {"last_reminder_error": str(exc)[:500]}},
             )
         except Exception:
             pass

@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the reminder modal with selectable statuses on the backend and in the UI. Backend: 6/6 pytest passed (auth guards, 400 validation, counts shape, counts match the list ui_status filters, 2 TEST orders moved pendente->copiado update the counts correctly, remind-all {statuses:['copiado']} picks eligible=2 and ignores extra to/subject/html fields). UI: modal opens, 4 checkboxes, only Pendente pre-checked, counts match the API (pendente 10/10, gerado 1/10, copiado 0/1, pago 1/1), recipient counter updates (10 -> 11 -> 12 -> 0), Enviar is disabled at 0 and with only Copiado, Cancel/X/backdrop close it without sending (network guard saw 0 calls), and the selection resets when reopened. Pago-only send through the UI: the API returned 200 {eligible:1, sent:0, failed:1}. The result panel showed 'Lembretes enviados: 0 de 1' and '1 falharam. Motivo: ... HTTP 429 rate_limited'. The provider was rate limited during the whole run, including after a 4 min wait, so no e-mail was actually delivered and reminders_sent was NOT incremented on the paid order. A successful send could not be confirmed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/orders/remind-all", "issue": "A successful send could not be confirmed: every send got HTTP 429 from the e-mail provider (2 copiado TEST sends + 1 pago send). Failures are handled correctly: failed count, the reason in errors, and last_reminder_error saved."},
+      {"endpoint": "_send_reminder_and_record", "issue": "last_reminder_at is overwritten even when the send fails, so a failed attempt looks like a recent reminder."},
+      {"endpoint": "GET /api/admin/orders?ui_status=pendente", "issue": "The list filter does not exclude expired pending orders, but /admin/reminders/counts and remind-all do (expires_at > now). The numbers can drift apart once orders expire. They match today (10/10)."},
+      {"endpoint": "_reminder_status_query gerado/copiado", "issue": "Only checks status != paid. Expired or cancelled orders that are still in stage pix_generated/pix_copied would get a 'finalize o pagamento' reminder. Consider adding an expiry/status check if that is not intended."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ReminderModal result", "issues": ["The failure reason shows the provider's raw JSON (HTTP 429: {\"error\":\"Rate limited\",...}). A friendly message such as 'Limite de envio atingido, tente novamente em alguns minutos' would be better."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_reminder_modal_statuses.py", "/app/test_reports/pytest/reminder_modal.xml"],
+  "action_items": [
+    "Re-verify one successful Pago send when the e-mail rate-limit window has cleared (expect 'Lembretes enviados: 1 de 1' and reminders_sent=1 on order c30c8fbb...)",
+    "Optional: map the 429 error to a friendly PT-BR message in ReminderModal",
+    "Optional: do not update last_reminder_at on a failed send",
+    "Optional: align the ui_status=pendente list filter with the counts (exclude expired)"
+  ],
+  "critical_code_review_comments": [
+    "No body -> ['pendente'] default confirmed by reading the code (server.py:2636); it was not called.",
+    "Unknown statuses mixed with valid ones are silently dropped (for example ['pago','x'] -> ['pago']). That is acceptable.",
+    "admin_login has hardcoded fallback credentials in os.environ.get defaults. This is a security smell.",
+    "Templates: the paid reminder uses an absolute APP_PUBLIC_URL link, has no form or input, and the footer names the brand."
+  ],
+  "updated_files": ["/app/backend/tests/test_reminder_modal_statuses.py"],
+  "success_rate": {"backend": "100% (6/6, actual delivery blocked by 429)", "frontend": "100% of modal behaviours; send success unverified because of 429"},
+  "seed_data_creation": "Created 2 TEST_Reminder orders (delivered+t1/t2@resend.dev) and deleted them by id. The seed paid order c30c8fbb now has last_reminder_at and last_reminder_error set from the failed 429 attempt, an expected side effect of the requested UI send. The pending seed orders were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The e-mail provider was rate limited throughout. Run tests/test_reminder_modal_statuses.py with -p no:xdist. It sends only to resend.dev TEST orders in copiado, and only when copiado has 0 orders with e-mail beforehand."
+}

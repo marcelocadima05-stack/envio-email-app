@@ -13,6 +13,12 @@ const OPTIONS = [
   { key: "pago", label: "Pago", hint: "Já pagou: recebe um e-mail com o link dos ingressos (não é cobrança)", bg: "#e5e7eb", fg: "#374151" },
 ];
 
+const friendlyError = (err) => {
+  if (!err) return "";
+  if (/429|rate.?limit/i.test(err)) return "Motivo: limite de envios do provedor de e-mail atingido. Aguarde alguns minutos e tente de novo.";
+  return `Motivo: ${err}`;
+};
+
 export default function ReminderModal({ onClose, onDone }) {
   const { token } = useAdminAuth();
   const [counts, setCounts] = useState(null);
@@ -136,7 +142,7 @@ export default function ReminderModal({ onClose, onDone }) {
               </p>
               {result.failed > 0 && (
                 <p className="text-[13px]" style={{ color: "#b91c1c" }}>
-                  {result.failed} falharam. {result.errors?.[0]?.error ? `Motivo: ${result.errors[0].error}` : ""}
+                  {result.failed} falharam. {friendlyError(result.errors?.[0]?.error)}
                 </p>
               )}
               <div className="flex justify-end mt-5">
