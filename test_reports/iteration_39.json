@@ -1,0 +1,40 @@
+{
+  "summary": "Tested the 5 clickable stat cards (Acessos, Total de pedidos, Valor total gerado, PIX copiados, Pagos) on /donaspainel/pedidos and /donaspainel/dashboard. Backend: added pytest checking /admin/stats counts against /admin/orders lists (4/4 pass). Created 1 TEST_ order, marked it paid via /admin/orders/{id}/mark-paid, then deleted it. UI on both pages: every card opens list-modal and the count in the title matches the card: orders 12/12, PIX gerados 11/11, PIX copiados 1/1, Pagos 1/1 (shows the TEST paid order), Acessos 25 rows with 'Limpar tudo' and only '/' visits. Order modals have no delete buttons. Both the close button and a backdrop click close the modal. No page errors. Dashboard still shows the funnel, the activity feed and 8 recent orders. At 1920px the 5 cards sit in one row. Problems are at 1280px (values cut off) and 390px (page overflows sideways).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/admin/orders", "issue": "Returns at most 500 orders (to_list(500)), but /admin/stats counts up to 10000. With more than 500 orders, the modal counts (orders, PIX gerados, copiados, pagos) will be lower than the card numbers, and old paid orders could be missing from the Pagos modal."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "StatCards at 1280px", "issue": "xl:grid-cols-5 starts at 1280px viewport width. The 240px sidebar leaves about 976px, so each card is about 180px wide and the values are cut off by overflow-hidden ('R$ 6.822,5', 'R$ 6.712,5'). Labels like 'TOTAL DE PEDIDOS' also wrap to 2 lines. Suggested fixes: switch to 5 columns at 2xl, use a smaller value font with clamp(), or use grid-cols-[repeat(auto-fit,minmax(220px,1fr))].", "selector": "[data-testid=stat-card-orders-value]", "priority": "MEDIUM"},
+      {"component": "Admin layout at 390px", "issue": "The sidebar stays 240px wide on mobile and does not collapse, so content gets about 120px. Cards are cut off and scrollWidth is 1265 instead of 390. The list-modal on mobile fits (358px) and scrolls its table sideways inside itself. The layout problem predates this change but fails the mobile check that was asked for.", "selector": "[data-testid=admin-sidebar]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Pedidos toolbar at 1280px", "issues": ["Toolbar (360px input, filter and 4 buttons) is wider than the content area. 'Limpar dados' ends at 1265px and the Ações column of the table is clipped at the right."]},
+      {"screen": "Pagos modal", "issue_note": "", "issues": ["Orders marked paid manually have payment_method='manual', so the Método column shows '—'. Consider showing 'MANUAL'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_stat_cards_modals.py", "/app/test_reports/pytest/pytest_stat_cards.xml"],
+  "action_items": [
+    "Fix the stat card grid at 1280px so values are not cut off (5 columns only at 2xl, or auto-fit with a minimum width of about 220px, or smaller value font).",
+    "Make the admin sidebar collapse or become an off-canvas menu on mobile so /donaspainel pages do not overflow sideways at 390px.",
+    "Optional: let /admin/orders return all orders, or give the modals their own filtered endpoints (e.g. ui_status=pago, or stage_history-aware filters), so modal counts always match the cards.",
+    "Optional: show 'MANUAL' in the Método column for manually paid orders."
+  ],
+  "critical_code_review_comments": [
+    "The modals filter client-side from GET /admin/orders, which is capped at 500. The counts drift from /admin/stats beyond that.",
+    "Acessos card shows unique visitors (24) while its modal lists visit documents (25). This is by design but could confuse users; maybe add a subtitle note in the modal.",
+    "The Status filter 'gerado' (payment_stage only) returns 10 orders while the 'Valor total gerado' card and modal count 11 (they include pix_copied and stage_history). This is expected, just a different meaning.",
+    "There is no search feature on the Pedidos page: orders-title-input ('Digite aqui...') is a free-text input (codeText) used for another action, not a search box, so search regression could not be tested.",
+    "The AdminListModal load() catch hides API errors by setting an empty list, so the user sees 'Nenhum item.' instead of an error state."
+  ],
+  "updated_files": ["/app/backend/tests/test_stat_cards_modals.py"],
+  "success_rate": {"backend": "100%", "frontend": "85% (all modal behaviour passes; responsive at 1280/390 fails)"},
+  "seed_data_creation": "Created a temporary order TEST_UI_Pagos (mark-paid) for the UI check and deleted it by id. The pytest fixture creates and deletes its own TEST_ order. DB is back to 11 orders and 0 paid.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login: POST /api/admin/login {username:donas,password:Seinao10@@}. POST /api/orders needs the X-Guest-Id header. Mark paid: POST /api/admin/orders/{id}/mark-paid. Delete: DELETE /api/admin/orders/{id}. Stat card testids: stat-card-{accesses,orders,pix-generated,pix-copied,paid} with -value and -subtitle. Modal testids: list-modal, list-modal-close, list-modal-backdrop, list-modal-clear-all. Retest the layout at 1280 and 390 after the fix."
+}

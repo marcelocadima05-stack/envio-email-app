@@ -2123,7 +2123,7 @@ async def admin_orders(
             query["expires_at"] = {"$gt": now_iso}
         else:
             query["status"] = status
-    docs = await db.orders.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    docs = await db.orders.find(query, {"_id": 0}).sort("created_at", -1).to_list(5000)
     return [_apply_expiry(d) for d in docs]
 
 

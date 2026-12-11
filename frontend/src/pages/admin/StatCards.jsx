@@ -26,7 +26,7 @@ function StatCard({ label, value, subtitle, color, icon, testid, onClick }) {
           {icon}
         </span>
       </div>
-      <div className="mt-4 font-extrabold leading-none" style={{ fontSize: 32, color: "#111827", letterSpacing: "-0.02em" }} data-testid={`${testid}-value`}>
+      <div className="mt-4 font-extrabold leading-none" style={{ fontSize: "clamp(24px, 2.2vw, 32px)", whiteSpace: "nowrap", color: "#111827", letterSpacing: "-0.02em" }} data-testid={`${testid}-value`}>
         {value}
       </div>
       <div className="mt-3 text-[13px]" style={{ color: "#6b7280" }} data-testid={`${testid}-subtitle`}>
@@ -57,7 +57,7 @@ export default function StatCards({ stats, onClosed }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 mb-8">
+      <div className="grid gap-5 mb-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(215px, 1fr))" }}>
         <StatCard
           label="Acessos"
           value={(stats.total_visits || 0).toLocaleString("pt-BR")}

@@ -252,3 +252,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Rastreamento de acessos só na página inicial (10/Dez/2026)
 - `POST /api/visits` só grava path "/" (aliases /index.html, /riocarnaval, /rio-carnaval.html → "/"); demais páginas retornam `skipped`. `HOME_VISIT_FILTER` aplicado em `/admin/visits`, `/admin/activity` e `/admin/stats`, escondendo registros antigos do funil sem apagá-los. `VisitTracker.jsx` só dispara em "/" (e não dentro de iframe); tracking removido do `dr-auth.js`. Testado (iteration_38).
+
+## Cards do painel clicáveis + card "Pagos" (11/Dez/2026)
+- Novo `pages/admin/StatCards.jsx` (usado em Dashboard e Pedidos): 5 cards (Acessos, Total de pedidos, Valor total gerado, PIX copiados, Pagos), todos abrem `AdminListModal` com a lista correspondente (`filterFn` novo no modal filtra pedidos por stage/status). Grid responsivo auto-fit. `/admin/orders` agora retorna até 5000 pedidos. Testado (iteration_39).
+- Pendências conhecidas (já existiam): sidebar do admin não colapsa no mobile; toolbar de Pedidos estoura em ~1280px.
