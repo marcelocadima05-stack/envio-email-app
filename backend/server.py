@@ -1770,8 +1770,8 @@ async def _record_pix_key(order_id: str, only_if_missing: bool = False) -> Optio
     key = (cfg.get("pix_key") or "").strip()
     if not key:
         return None
-    order = await db.orders.find_one({"id": order_id}, {"_id": 0, "pix_key_used": 1, "pix_key_history": 1})
-    if not order:
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0, "id": 1, "pix_key_used": 1})
+    if order is None:
         return None
     if order.get("pix_key_used") == key or (only_if_missing and order.get("pix_key_used")):
         return order.get("pix_key_used")
@@ -1795,9 +1795,11 @@ async def record_pix_key_used(order_id: str, request: Request):
     doc = await db.orders.find_one({"id": order_id}, {"_id": 0, "user_id": 1, "guest_id": 1})
     if not doc:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
-    if doc.get("user_id") and doc["user_id"] != owner["user_id"]:
-        if doc.get("guest_id") != owner["guest_id"]:
-            raise HTTPException(status_code=403, detail="Sem permissão")
+    owns = (doc.get("user_id") and doc["user_id"] == owner["user_id"]) or (
+        doc.get("guest_id") and doc["guest_id"] == owner["guest_id"]
+    )
+    if (doc.get("user_id") or doc.get("guest_id")) and not owns:
+        raise HTTPException(status_code=403, detail="Sem permissão")
     await _record_pix_key(order_id)
     return {"ok": True}
 

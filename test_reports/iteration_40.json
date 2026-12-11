@@ -1,0 +1,36 @@
+{
+  "summary": "Tested the per-order PIX key record (pix_key_used / pix_key_history). The frontend wiring works: /pix.html renders the QR, then calls POST /api/orders/{id}/stage (pix_generated) and POST /api/orders/{id}/pix-key-used, and the admin modal shows the 'Chave PIX utilizada' row. The BACKEND NEVER SAVES THE KEY: _record_pix_key always exits early for any order that has no key recorded yet, so every order shows 'Não registrada'. There is also a separate ownership bug: the 403 check never fires for guest-only orders. Pytest result: 2 of 5 passed. Because no key is ever saved, the second-order/new-key, old-order-keeps-old-key and 2-entry-history scenarios cannot work. They were exercised in pytest and fail at the first save. They were not repeated in the browser.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "_record_pix_key (used by POST /api/orders/{id}/pix-key-used and the /stage fallback)", "issue": "server.py line ~1773: `order = await db.orders.find_one({'id': order_id}, {'_id': 0, 'pix_key_used': 1, 'pix_key_history': 1})`. For an order with neither field yet, Mongo returns {} (an empty dict, which is falsy), so `if not order: return None` returns before saving anything. I confirmed this directly with Motor: find_one(...) returned {} and bool({}) is False. The endpoint returns 200 {ok:true} but nothing is saved. Fix: change the check to `if order is None:`, or add 'id': 1 to the projection.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/orders/{id}/pix-key-used (also /stage, /card and GET /orders/{id}, which share the same pattern)", "issue": "The owner check is `if doc.get('user_id') and doc['user_id'] != owner['user_id']: if guest mismatch -> 403`. For guest-only orders (user_id is None, which is the normal funnel), it never checks guest_id. Any X-Guest-Id gets 200; I tested this and got 200 where 403 was expected. Fix: reject when the order has user_id or guest_id and neither one matches the caller."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "/pix -> admin Pedidos modal", "issue": "pix.html sends the stage and pix-key-used POSTs correctly (captured in the browser), and the modal shows 'Chave PIX utilizada: Não registrada' because the backend saves nothing (see the critical backend issue). The [data-testid=order-pix-key-used] and [data-testid=order-pix-key-history] elements could not be verified because the data never exists.", "affected_selectors": ["[data-testid=order-pix-key-used]", "[data-testid=order-pix-key-history]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_pix_key_used.py", "/app/test_reports/pytest/pytest_pix_key.xml"],
+  "action_items": [
+    "Fix _record_pix_key: change `if not order:` to `if order is None:` (or add 'id': 1 to the projection) so the first key gets recorded",
+    "Tighten the owner check in record_pix_key_used (and the shared pattern in /stage, /card, GET /orders/{id}) so guest-only orders with a different X-Guest-Id return 403",
+    "Re-run /app/backend/tests/test_pix_key_used.py after the fixes"
+  ],
+  "critical_code_review_comments": [
+    "Falsy-empty-dict bug in _record_pix_key (see backend critical issue)",
+    "The ownership check is written out separately in several endpoints and skips guest-only orders; pull it into one shared helper such as _assert_order_owner(doc, owner)",
+    "The frontend changes in pix.html and OrderDetailsModal.jsx look correct; the history block only renders when there are more than 1 entries, as specified"
+  ],
+  "updated_files": ["/app/backend/tests/test_pix_key_used.py"],
+  "success_rate": {"backend": "40% (2/5: empty key is not recorded, 404/400 handling OK)", "frontend": "Wiring OK; feature output not verifiable because of the backend bug"},
+  "seed_data_creation": "None kept. Test orders were deleted by id and the PIX key was restored to its original empty value (confirmed: pix_key '' and 11 orders, as before testing).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The original PIX key was ''. Run: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_pix_key_used.py -p no:xdist -o addopts=''. The fixture restores the PIX key and deletes the orders it created. For the browser test, create the order via the API, seed localStorage (dr_cart, dr_order_backend_id, dr_guest_id, dr_order_id), open /pix, then open the modal via [data-testid=view-{order_number}]. The R$ 0,00 total on /pix in my run came from my minimal seeded dr_cart, not from an app bug.",
+  "rca of the issue": "Reproduction: set the PIX key, create an order, POST /pix-key-used -> 200, but GET /api/admin/orders/{id} has no pix_key_used. Root cause: a Mongo projection of fields that are missing returns {}, which fails the `if not order` check. Fix: use an `is None` check."
+}

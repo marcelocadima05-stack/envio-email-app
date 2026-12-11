@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="4.232" timestamp="2026-12-11T18:44:57.736288+00:00" hostname="agent-env-5c7d1954-7be8-4020-b2ab-cce34109c64d"><testcase classname="tests.test_pix_key_used" name="test_full_flow_key_snapshot_and_history" time="1.628"><failure message="KeyError: 'pix_key_used'">tests/test_pix_key_used.py:66: in test_full_flow_key_snapshot_and_history
+    assert d1["pix_key_used"] == KEY1 and len(d1["pix_key_history"]) == 1 and d1.get("pix_key_used_at")
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'pix_key_used'</failure></testcase><testcase classname="tests.test_pix_key_used" name="test_stage_fallback_only_if_missing" time="0.572"><failure message="KeyError: 'pix_key_used'">tests/test_pix_key_used.py:94: in test_stage_fallback_only_if_missing
+    assert d["pix_key_used"] == KEY1 and d["payment_stage"] == "pix_generated"
+           ^^^^^^^^^^^^^^^^^
+E   KeyError: 'pix_key_used'</failure></testcase><testcase classname="tests.test_pix_key_used" name="test_empty_key_not_recorded" time="0.484" /><testcase classname="tests.test_pix_key_used" name="test_not_found_and_missing_identity" time="0.258" /><testcase classname="tests.test_pix_key_used" name="test_other_guest_forbidden" time="1.032"><failure message="AssertionError: got 200; pix_key_used=None&#10;assert 200 == 403&#10; +  where 200 = &lt;Response [200]&gt;.status_code">tests/test_pix_key_used.py:122: in test_other_guest_forbidden
+    assert r.status_code == 403, f"got {r.status_code}; pix_key_used={_admin_order(admin, o['id']).get('pix_key_used')}"
+E   AssertionError: got 200; pix_key_used=None
+E   assert 200 == 403
+E    +  where 200 = &lt;Response [200]&gt;.status_code</failure></testcase></testsuite></testsuites>
