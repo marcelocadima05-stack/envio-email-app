@@ -741,3 +741,14 @@ section[data-widget=grid] .events_grid .grid_element{width:100%!important;max-wi
   start();
 })();
 </script>
+<script>
+(function(){
+  var MAP={'pista':'/event/the-town-card/pista','pista premium':'/event/the-town-card/pista-premium','área vip':'/event/the-town-card/vip'};
+  document.querySelectorAll('section[data-widget=grid] .grid_element a').forEach(function(a){
+    var img=a.querySelector('img'); var k=((img&&img.getAttribute('alt'))||'').trim().toLowerCase();
+    if(!MAP[k]) return;
+    a.setAttribute('data-testid','thetown-buy-'+MAP[k].split('/').pop());
+    a.addEventListener('click',function(e){e.preventDefault();window.top.location.href=MAP[k];});
+  });
+})();
+</script>

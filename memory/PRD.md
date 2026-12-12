@@ -300,3 +300,8 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Página The Town Card (12/Dez/2026)
 - `/event/the-town-card` = `public/the-town.html`, baseada no HTML enviado (ticketmaster.com.br/event/thetown), em modo venda geral (15/Dez): "ESGOTADO" → "COMPRE JÁ" (inclusive o selo na imagem do card Pista Premium), textos de pré-venda removidos, links inertes, carrossel (Slipknot/Bon Jovi/Calvin Harris) reescrito em JS (10s). Botões COMPRE JÁ ainda sem funil de compra.
+
+## Compra do The Town Card (12/Dez/2026)
+- 3 páginas de compra (CamaroteLayout variant accordion, tudo disponível, sem "esgotado"): `/event/the-town-card/pista` (940 / 470 / MP 799), `/pista-premium` (2.145 / 1.072,50 / MP 1.823,25), `/vip` (3.965 / 3.495 / MP 3.824). Máx. 4 por tipo. Info em `TheTownInfo.jsx`; hero `/the-town/hero.gif`.
+- Botões COMPRE JÁ de `the-town.html` levam às 3 páginas. CartBar/CartContext reconhecem `/event/the-town-card/*`. Fluxo até /checkout validado; PIX/pagamento não retestados.
+- Pré-venda removida dos textos; imagens de hero originais (com "CLUB pré-venda") não usadas.

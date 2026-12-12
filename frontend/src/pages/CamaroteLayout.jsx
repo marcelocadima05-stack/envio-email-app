@@ -46,12 +46,13 @@ export default function CamaroteLayout({
   venueLabel,
   // Rótulo do evento gravado no pedido (usado no e-mail / painel).
   eventTitle,
+  defaultOpenId,
 }) {
   const isAccordion = variant === "accordion";
   const venueSlug = `camarote-${slug}`;
   const { items, getVenueItems, setVenueItems } = useCart();
 
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(defaultOpenId || null);
   // Pre-fill from whatever this camarote already has in the shared,
   // cross-page cart — so coming back here (e.g. after picking tickets on
   // another camarote) keeps the previous selection instead of resetting it.
@@ -277,7 +278,7 @@ export default function CamaroteLayout({
             ? `url("${hero.image}") center/cover no-repeat, #0a0a0a`
             : hero.bg || "radial-gradient(ellipse at center, #3a2805 0%, #0a0a0a 70%)",
           color: "#fff",
-          aspectRatio: hero.image ? "1948 / 690" : "auto",
+          aspectRatio: hero.image ? (hero.ratio || "1948 / 690") : "auto",
           padding: hero.image ? 0 : "60px 24px",
           textAlign: "center",
           borderBottom: "1px solid #0b0b0b",

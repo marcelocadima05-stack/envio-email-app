@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
   // buy again), start a clean cart instead of silently folding the old
   // tickets into the next purchase.
   useEffect(() => {
-    const isBrowsingPage = location.pathname === "/event/rio-carnaval" || location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/");
+    const isBrowsingPage = location.pathname === "/event/rio-carnaval" || location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/") || location.pathname.startsWith("/event/the-town-card/");
     if (!isBrowsingPage) return;
     let hasFinishedOrder = false;
     try {
