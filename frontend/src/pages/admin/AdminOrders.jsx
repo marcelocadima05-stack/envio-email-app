@@ -493,11 +493,6 @@ export default function AdminOrders() {
                       {o.reminders_sent > 1 ? ` (${o.reminders_sent}x)` : ""}
                     </div>
                   )}
-                  {o.auto_reminder_sent_at && (
-                    <div className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold" style={{ backgroundColor: "#fef3c7", color: "#92400e" }} data-testid={`auto-reminder-${o.order_number}`} title="Lembrete automático enviado por e-mail">
-                      Lembrete automático: {new Date(o.auto_reminder_sent_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
-                    </div>
-                  )}
                 </td>
                 <td data-label="Ações" className="px-4 py-3 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-1.5">

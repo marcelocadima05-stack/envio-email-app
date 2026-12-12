@@ -2330,7 +2330,7 @@ async def admin_activity(limit: int = 30, _: dict = Depends(require_admin)):
         name = o.get("customer_name") or (o.get("billing") or {}).get("fullName") or "Visitante"
         for rem_at in (o.get("reminder_history") or []):
             events.append({
-                "kind": "email_reminder_auto" if rem_at == o.get("auto_reminder_at") else "email_reminder_sent",
+                "kind": "email_reminder_sent",
                 "at": rem_at,
                 "customer_name": name,
                 "order_number": o.get("order_number") or "",
