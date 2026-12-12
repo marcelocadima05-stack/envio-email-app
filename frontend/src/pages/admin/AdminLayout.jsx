@@ -77,7 +77,7 @@ export default function AdminLayout() {
       )}
       {/* Sidebar */}
       <aside
-        className={`flex flex-col transition-[width,transform] duration-200 fixed md:sticky top-0 left-0 z-50 h-screen md:h-screen shrink-0 ${
+        className={`flex flex-col transition-[width,transform] duration-200 fixed md:sticky top-0 left-0 z-50 h-[100dvh] md:h-screen shrink-0 ${
           drawer ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
         style={{ backgroundColor: "#0b1a33", color: "#fff", width: isMobile ? 272 : collapsed ? 68 : 240, maxWidth: "85vw", paddingTop: isMobile ? "env(safe-area-inset-top)" : 0, overflowY: "auto" }}
@@ -107,6 +107,7 @@ export default function AdminLayout() {
             <NavLink
               key={to}
               to={to}
+              onClick={() => setDrawer(false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 ${collapsed ? "justify-center px-0" : "px-5"} py-3.5 md:py-3 text-[15px] md:text-[14px] transition-colors border-l-[3px] ${
                   isActive

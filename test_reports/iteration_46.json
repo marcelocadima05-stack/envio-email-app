@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only mobile layout test of admin panel /donaspainel at 390x844, 360x740, 768x1024 and desktop 1400x800 regression. Core requirements PASS: no page-level horizontal overflow on dashboard/pedidos/eventos/usuarios/config at all 3 viewports (scrollWidth == innerWidth, and no element extends beyond viewport outside a scroll container); mobile topbar shown <768, hidden on tablet/desktop; drawer hidden by default (translateX -272), hamburger opens it with 5 nav links + Sair, body scroll locked, backdrop and X close it, nav link navigates and closes; /pedidos filters wrap 2-col (Enviar Lembrete/Atualizar, Baixar/Limpar) and selects full width; orders render as labeled cards; eye opens OrderDetailsModal fitting width (16-374px) with scrollable backdrop and tappable buttons; ReminderModal fits screen and closes (nothing sent); stat cards 2-col grid (Acessos spans 2); list modal opens/closes; desktop: sidebar 240px, toggle collapses to 68 and back, no topbar, table header visible (table-row layout), order modal works. A few minor visual issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ActivityFeed (dashboard, mobile)", "issue": "Event title 'Novo acesso · Rio Carnaval 2027 (início)' is squeezed into a ~80px column and wraps into 5-6 lines because the title row (ActivityFeed.jsx line ~97 'flex items-center gap-2') has no flex-wrap and the device badge + right-hand time (shrink-0) take the width. Fix: add flex-wrap to the title row and/or move time below on mobile.", "selector": "ActivityFeed item", "priority": "MEDIUM"},
+      {"component": "AdminLayout drawer", "issue": "Tapping the nav link of the CURRENT route doesn't close the drawer (closing only relies on the useEffect on location.pathname). Add onClick={() => setDrawer(false)} on NavLinks.", "selector": "[data-testid=admin-nav-pedidos] while on /pedidos", "priority": "LOW"},
+      {"component": "AdminListModal (stat card list, mobile)", "issue": "Table inside the modal is 941px wide in a 358px modal; you can only see it by scrolling sideways inside max-h-[70vh] overflow-auto. The 'Método' column is cut off and the other columns are hidden. It doesn't use the .rt card layout. Consider .rt + data-label here as well.", "selector": "[data-testid=list-modal] table", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Pedidos mobile cards", "issues": ["Row action buttons (view/send-tickets/delete) are 32x40px, below the 44px recommended touch target"]},
+      {"screen": "Sidebar drawer iOS", "issues": ["Drawer uses h-screen (100vh); on iOS Safari the bottom 'Sair' button may sit under the browser toolbar. Prefer h-[100dvh]"]},
+      {"screen": "Config mobile", "issues": ["Tabs row scrolls sideways (Telegram/E-mail are off-screen) and nothing shows that it scrolls. Acceptable, but a fade or wrap would help"]},
+      {"screen": "Usuários mobile", "issues": ["'Ações' label is shown with an empty value for the logged-in admin row"]},
+      {"screen": "Desktop 1400 stat cards", "issues": ["5th card 'Pagos' wraps alone to a second row (auto-fit minmax 215px). Probably existed before this change, but it looks unbalanced"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "ActivityFeed: add flex-wrap / restructure the title row so titles don't collapse to a narrow column on mobile",
+    "AdminLayout: close the drawer on any NavLink click (including the current route)",
+    "Optional: card layout for the AdminListModal table on mobile; 44px action buttons; h-[100dvh] for the drawer"
+  ],
+  "critical_code_review_comments": [
+    "AdminLayout: drawer closing depends only on pathname change, so tapping the active route leaves it open",
+    "admin-root overflow-x:hidden can hide future overflow (content gets clipped silently instead of scrolling); elements were checked against the viewport bounds and none are clipped now"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "92%"},
+  "seed_data_creation": "None. No reminders sent, no data modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login donas/Seinao10@@ at /donaspainel. Mobile testids: admin-mobile-topbar, admin-mobile-menu-button, admin-mobile-backdrop, admin-sidebar, admin-sidebar-toggle (X on mobile), admin-nav-{dashboard,pedidos,eventos,usuarios,config}, admin-logout. Order rows order-row-{n}, view button view-{n}. Overflow check: compare element rects to innerWidth and skip elements inside scroll containers, because admin-root has overflow-x hidden."
+}

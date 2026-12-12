@@ -83,7 +83,7 @@ function EventRow({ event }) {
 
   return (
     <div
-      className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white transition-colors hover:bg-gray-50"
+      className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-3 rounded-xl bg-white transition-colors hover:bg-gray-50"
       style={{ border: "1px solid #f3f4f6" }}
       data-testid={`activity-${event.kind}`}
     >
@@ -94,7 +94,7 @@ function EventRow({ event }) {
         <Icon size={18} />
       </span>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-bold text-[14px]" style={{ color: "#111827" }}>
             {visitLabel}
           </span>
