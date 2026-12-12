@@ -56,7 +56,7 @@ export default function AdminDashboard() {
   }, [token]);
 
   return (
-    <div className="px-8 py-8" style={{ fontFamily: FONT }}>
+    <div className="px-3 py-4 md:px-8 md:py-8" style={{ fontFamily: FONT }}>
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-bold" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
           Visão geral
@@ -85,8 +85,8 @@ export default function AdminDashboard() {
       <h2 className="font-bold mb-3" style={{ fontSize: "18px", color: "rgb(51,51,51)" }}>
         Pedidos recentes
       </h2>
-      <div className="bg-white rounded-md shadow-sm overflow-x-auto">
-        <table className="w-full text-[14px]" data-testid="recent-orders">
+      <div className="bg-white rounded-md shadow-sm overflow-x-auto rt-wrap">
+        <table className="w-full text-[14px] rt" data-testid="recent-orders">
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
               <th className="px-4 py-3 font-semibold">#</th>
@@ -113,11 +113,11 @@ export default function AdminDashboard() {
             )}
             {recent.map((o) => (
               <tr key={o.id} className="border-t border-gray-100">
-                <td className="px-4 py-3 text-gray-500">#{o.order_number}</td>
-                <td className="px-4 py-3">{o.event_title}</td>
-                <td className="px-4 py-3">{o.sector_name}</td>
-                <td className="px-4 py-3">{o.qty}</td>
-                <td className="px-4 py-3 font-semibold">{br(o.total)}</td>
+                <td data-label="#" className="px-4 py-3 text-gray-500">#{o.order_number}</td>
+                <td data-label="Evento" className="px-4 py-3">{o.event_title}</td>
+                <td data-label="Setor" className="px-4 py-3">{o.sector_name}</td>
+                <td data-label="Qtd" className="px-4 py-3">{o.qty}</td>
+                <td data-label="Total" className="px-4 py-3 font-semibold">{br(o.total)}</td>
               </tr>
             ))}
           </tbody>

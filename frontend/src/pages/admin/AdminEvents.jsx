@@ -49,13 +49,13 @@ export default function AdminEvents() {
   };
 
   return (
-    <div className="px-8 py-8" style={{ fontFamily: FONT }}>
+    <div className="px-3 py-4 md:px-8 md:py-8" style={{ fontFamily: FONT }}>
       <h1 className="font-bold mb-6" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
         Eventos
       </h1>
 
-      <div className="bg-white rounded-md shadow-sm overflow-x-auto">
-        <table className="w-full text-[14px]">
+      <div className="bg-white rounded-md shadow-sm overflow-x-auto rt-wrap">
+        <table className="w-full text-[14px] rt">
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
               <th className="px-4 py-3 font-semibold">Evento</th>
@@ -76,17 +76,21 @@ export default function AdminEvents() {
               const hasEdit = editing[ev.slug] !== undefined;
               return (
                 <tr key={ev.slug} className="border-t border-gray-100" data-testid={`ev-row-${ev.slug}`}>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold" style={{ color: "rgb(51,51,51)" }}>{ev.title}</div>
-                    <div className="text-[12px] text-gray-500">{ev.artist}</div>
+                  <td data-label="Evento" className="px-4 py-3">
+                    <div>
+                      <div className="font-semibold" style={{ color: "rgb(51,51,51)" }}>{ev.title}</div>
+                      <div className="text-[12px] text-gray-500">{ev.artist}</div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-[13px]">
-                    {ev.venue}
-                    <div className="text-[12px] text-gray-500">{ev.city}</div>
+                  <td data-label="Local" className="px-4 py-3 text-[13px]">
+                    <div>
+                      {ev.venue}
+                      <div className="text-[12px] text-gray-500">{ev.city}</div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-[13px]">{ev.date_label}</td>
-                  <td className="px-4 py-3 text-[12px] uppercase tracking-wide text-gray-500">{ev.category}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Data" className="px-4 py-3 text-[13px]">{ev.date_label}</td>
+                  <td data-label="Categoria" className="px-4 py-3 text-[12px] uppercase tracking-wide text-gray-500">{ev.category}</td>
+                  <td data-label="Preço a partir de" className="px-4 py-3">
                     {hasEdit ? (
                       <div className="flex items-center gap-2">
                         <input
@@ -125,7 +129,7 @@ export default function AdminEvents() {
                       </button>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-label="Destaque" className="px-4 py-3 text-center">
                     <label className="inline-flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"

@@ -157,7 +157,7 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="px-8 py-8 max-w-[820px]" style={{ fontFamily: FONT }}>
+    <div className="px-3 py-4 md:px-8 md:py-8 max-w-[820px]" style={{ fontFamily: FONT }}>
       <h1 className="font-bold mb-6" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
         Configurações
       </h1>

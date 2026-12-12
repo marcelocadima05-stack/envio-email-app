@@ -117,3 +117,51 @@ code {
         border-bottom-color: inherit;
     }
 }
+
+/* ---------- Admin panel: mobile ---------- */
+@media (max-width: 767px) {
+    .admin-root { overflow-x: hidden; }
+    .admin-root input:not([type="checkbox"]):not([type="radio"]),
+    .admin-root select,
+    .admin-root textarea { font-size: 16px !important; }
+    .admin-root button { min-height: 40px; }
+    .admin-root h1 { font-size: 20px !important; }
+
+    .admin-root .rt-wrap { background: transparent !important; box-shadow: none !important; overflow: visible !important; }
+    .admin-root table.rt,
+    .admin-root table.rt tbody { display: block; width: 100%; }
+    .admin-root table.rt thead { display: none; }
+    .admin-root table.rt tr {
+        display: block; width: auto; margin: 0 0 12px; padding: 6px 0;
+        background: #fff; border: 1px solid #e5e7eb !important; border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .admin-root table.rt td {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        padding: 8px 14px !important; text-align: right !important; border: 0;
+        word-break: break-word; min-width: 0;
+    }
+    .admin-root table.rt td::before {
+        content: attr(data-label); flex-shrink: 0; text-align: left;
+        font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280;
+    }
+    .admin-root table.rt td[colspan] { display: block; text-align: center !important; }
+    .admin-root table.rt td[colspan]::before { content: none; }
+
+    .admin-root [data-testid="orders-filter"] > * { flex: 1 1 calc(50% - 8px); min-width: 0; justify-content: center; }
+    .admin-root [data-testid="orders-filter"] > select { flex-basis: 100%; }
+    .admin-root [data-testid="orders-advanced-filters"] > select,
+    .admin-root [data-testid="orders-advanced-filters"] > input[type="date"] { flex: 1 1 100%; max-width: 100%; min-width: 0; }
+    .admin-root [data-testid="orders-advanced-filters"] > span:not([data-testid]) { display: none; }
+}
+
+.stat-grid { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
+@media (max-width: 767px) {
+    .admin-root .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-root .stat-grid > button { min-height: 0 !important; padding: 14px 14px 18px !important; border-radius: 14px; }
+    .admin-root .stat-grid > button > div:first-child > span:first-child { font-size: 10px; line-height: 1.25; }
+    .admin-root .stat-grid > button > div:first-child > span:last-child { width: 30px !important; height: 30px !important; }
+    .admin-root .stat-grid > button > div:nth-child(2) { margin-top: 10px; font-size: 19px !important; }
+    .admin-root .stat-grid > button > div:nth-child(3) { margin-top: 6px; font-size: 11px; }
+    .admin-root .stat-grid > button:first-child { grid-column: span 2; }
+}

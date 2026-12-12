@@ -57,7 +57,7 @@ export default function StatCards({ stats, onClosed, ordersQuery = "", visitsQue
 
   return (
     <>
-      <div className="grid gap-5 mb-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(215px, 1fr))" }}>
+      <div className="grid gap-3 md:gap-5 mb-6 md:mb-8 stat-grid">
         <StatCard
           label="Acessos"
           value={(stats.total_visits || 0).toLocaleString("pt-BR")}

@@ -33,13 +33,13 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="px-8 py-8" style={{ fontFamily: FONT }}>
+    <div className="px-3 py-4 md:px-8 md:py-8" style={{ fontFamily: FONT }}>
       <h1 className="font-bold mb-6" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
         Usuários
       </h1>
 
-      <div className="bg-white rounded-md shadow-sm overflow-x-auto">
-        <table className="w-full text-[14px]">
+      <div className="bg-white rounded-md shadow-sm overflow-x-auto rt-wrap">
+        <table className="w-full text-[14px] rt">
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
               <th className="px-4 py-3 font-semibold">Nome</th>
@@ -64,9 +64,9 @@ export default function AdminUsers() {
             )}
             {users.map((u) => (
               <tr key={u.id} className="border-t border-gray-100" data-testid={`user-row-${u.id}`}>
-                <td className="px-4 py-3 font-semibold" style={{ color: "rgb(51,51,51)" }}>{u.name}</td>
-                <td className="px-4 py-3">{u.email}</td>
-                <td className="px-4 py-3">
+                <td data-label="Nome" className="px-4 py-3 font-semibold" style={{ color: "rgb(51,51,51)" }}>{u.name}</td>
+                <td data-label="E-mail" className="px-4 py-3 break-all">{u.email}</td>
+                <td data-label="Papel" className="px-4 py-3">
                   <span
                     className="text-[11px] font-bold uppercase px-2 py-0.5 rounded"
                     style={
@@ -78,10 +78,10 @@ export default function AdminUsers() {
                     {u.role || "user"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-[12px] text-gray-500">
+                <td data-label="Cadastrado em" className="px-4 py-3 text-[12px] text-gray-500">
                   {u.created_at ? new Date(u.created_at).toLocaleString("pt-BR") : "—"}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-label="Ações" className="px-4 py-3 text-right">
                   {u.role !== "admin" && (
                     <button
                       onClick={() => del(u.id)}
