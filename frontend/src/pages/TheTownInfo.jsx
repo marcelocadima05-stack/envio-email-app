@@ -62,6 +62,12 @@ export default function TheTownInfo() {
         <li>As informações sobre o processo de compra estão disponíveis na Central de Ajuda.</li>
         <li>Para acessar informações sobre o Ingresso Seguro e a cobertura oferecida, consulte a Central de Ajuda.</li>
       </ul>
+
+      <h2 style={{ marginTop: 40, fontSize: 28, fontWeight: 700 }} data-testid="thetown-what-is-title">The Town 2027 - The Town Card</h2>
+      <h3 style={{ ...H, marginTop: 20, fontSize: 20 }}>O que é o The Town Card?</h3>
+      <p data-testid="thetown-what-is-text">O The Town Card é um ingresso de edição limitada, válido para um dia do festival, sem data pré-definida. Você garante seu lugar agora e escolhe depois o dia em que quer ir. Cada The Town Card corresponde a um ingresso, válido para um único acesso ao festival, no setor escolhido no momento da compra.</p>
+      <p>A venda será limitada e estará sujeita à disponibilidade.</p>
+      <p>Durante o período de troca, você poderá escolher livremente entre qualquer um dos dias do festival. Após esse prazo, a escolha ficará sujeita à disponibilidade de ingressos para cada data. Fique ligado! Em breve, divulgaremos as datas e todas as orientações para a escolha do seu dia.</p>
     </div>
   );
 }
