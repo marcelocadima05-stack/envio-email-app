@@ -297,3 +297,6 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - `POST /api/visits` agora aceita 3 páginas: `/` (Página inicial), `/event/rio-carnaval`, `/event/the-town-card` (aliases legados normalizados). Outras rotas são ignoradas. `/api/admin/stats` ganhou `visits_by_page`.
 - VisitTracker.jsx registra as 3 rotas (só janela de topo). Registros antigos de `/` (antes era a página do Rio Carnaval) mantêm o `page_name` gravado na época.
 - Nova página `/event/the-town-card` (the-town.html, em branco/placeholder com banner). Banner e card do The Town na home levam a ela.
+
+## Página The Town Card (12/Dez/2026)
+- `/event/the-town-card` = `public/the-town.html`, baseada no HTML enviado (ticketmaster.com.br/event/thetown), em modo venda geral (15/Dez): "ESGOTADO" → "COMPRE JÁ" (inclusive o selo na imagem do card Pista Premium), textos de pré-venda removidos, links inertes, carrossel (Slipknot/Bon Jovi/Calvin Harris) reescrito em JS (10s). Botões COMPRE JÁ ainda sem funil de compra.
