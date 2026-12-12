@@ -2120,6 +2120,7 @@ async def admin_stats(date_from: Optional[str] = None, date_to: Optional[str] = 
         "orders_pending": not_copied,
         "orders_pending_total": pending,
         "orders_expired": expired + await db.orders.count_documents({"status": "expired"}),
+        "online_now": await db.orders.count_documents({"last_seen_at": {"$gte": (datetime.now(timezone.utc) - timedelta(seconds=8)).isoformat()}}),
         "orders_paid": len(paid_docs),
         "revenue_paid": round(revenue_paid, 2),
         "revenue_pending": round(revenue_pending, 2),

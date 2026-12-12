@@ -309,6 +309,15 @@ export default function AdminOrders() {
           <h1 className="font-bold" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
             Pedidos
           </h1>
+          <span
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-bold"
+            style={{ backgroundColor: stats.online_now > 0 ? "#dcfce7" : "#f3f4f6", color: stats.online_now > 0 ? "#15803d" : "#6b7280" }}
+            data-testid="online-now-counter"
+            title="Clientes com o checkout aberto agora"
+          >
+            <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: stats.online_now > 0 ? "#16a34a" : "#9ca3af" }} />
+            {stats.online_now || 0} online agora
+          </span>
           <input
             type="text"
             placeholder="Digite aqui..."
@@ -515,6 +524,11 @@ export default function AdminOrders() {
                     <div className="mt-1 text-[11px]" style={{ color: "#7c3aed" }} data-testid={`last-reminder-${o.order_number}`} title="Último lembrete enviado por e-mail">
                       Lembrete: {new Date(lastReminderAt(o)).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                       {o.reminders_sent > 1 ? ` (${o.reminders_sent}x)` : ""}
+                    </div>
+                  )}
+                  {o.auto_reminder_sent_at && (
+                    <div className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold" style={{ backgroundColor: "#fef3c7", color: "#92400e" }} data-testid={`auto-reminder-${o.order_number}`} title="Lembrete automático enviado por e-mail">
+                      Lembrete automático: {new Date(o.auto_reminder_sent_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                     </div>
                   )}
                 </td>

@@ -356,6 +356,10 @@ export default function OrderDetailsModal({ order: initial, onClose }) {
                   : "Nenhum enviado"
               }
             />
+            <Row
+              label="Lembrete automático"
+              value={order.auto_reminder_sent_at ? new Date(order.auto_reminder_sent_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "Não enviado"}
+            />
             <Row label="Local" value={order.venue} />
             <Row label="Sessão / Setor" value={order.session_label} />
             {Array.isArray(order.items) && order.items.length > 0 && (
