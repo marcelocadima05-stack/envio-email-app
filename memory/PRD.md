@@ -286,3 +286,9 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Reimportação (12/Dez/2026, repo envio-email-app)
 - Recriados backend/.env e frontend/.env (preview b1a5f77b...), node_modules reinstalado, banco reseedado (32 eventos + 8 venues), WEBHOOK_CRON_SECRET gerado (cron auto-reminder).
 - `email_init` executado: EMERGENT_EMAIL_KEY gerenciada da Emergent (temporária). Trocar pela chave Resend própria do usuário via painel (Configuração de E-mail) quando ele tiver.
+
+## Nova estrutura de rotas (12/Dez/2026)
+- `/` = Home (Home.jsx → /home.html, restaurada do git): cabeçalho Ticketmaster, busca, banner único, seção "Experiências" só com Rio Carnaval, rodapé.
+- `/event/rio-carnaval` = página do evento (RioCarnaval.jsx). `/riocarnaval`, `/ingressos`, `/compre-agora` redirecionam para ela. Logo do evento volta para `/`.
+- Padrão para novos eventos: `/event/<slug>` + card em Experiências do home.html. Visitas contam só em `/event/rio-carnaval` (legado `/` normalizado). CartBar/CartContext/VisitTracker/server.py ajustados.
+- Testes: testing_agent falhou (erro de infra); verificado por screenshots + curl.
