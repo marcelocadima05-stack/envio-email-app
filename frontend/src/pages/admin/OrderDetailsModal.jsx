@@ -348,6 +348,14 @@ export default function OrderDetailsModal({ order: initial, onClose }) {
 
           <Section icon={Ticket} title="Evento e ingressos">
             <Row label="Evento" value={order.event_title} />
+            <Row
+              label="Último lembrete"
+              value={
+                order.last_reminder_ok_at || (!order.last_reminder_error && order.last_reminder_at)
+                  ? `${new Date(order.last_reminder_ok_at || order.last_reminder_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}${order.reminders_sent > 1 ? ` (${order.reminders_sent} envios)` : ""}`
+                  : "Nenhum enviado"
+              }
+            />
             <Row label="Local" value={order.venue} />
             <Row label="Sessão / Setor" value={order.session_label} />
             {Array.isArray(order.items) && order.items.length > 0 && (

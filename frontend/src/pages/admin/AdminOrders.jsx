@@ -64,6 +64,9 @@ const STATS_DEFAULT = {
   pix_copied_total: 0,
 };
 
+// Last reminder that was actually delivered (failed attempts don't count).
+const lastReminderAt = (o) => o.last_reminder_ok_at || (!o.last_reminder_error && o.last_reminder_at) || null;
+
 const pad2 = (n) => String(n).padStart(2, "0");
 // Dates are computed in Brasília time so "Hoje" matches the admin's calendar day.
 const brToday = () => {
@@ -501,6 +504,12 @@ export default function AdminOrders() {
                 </td>
                 <td className="px-4 py-3 text-[12px] text-gray-500">
                   {new Date(o.created_at).toLocaleString("pt-BR")}
+                  {lastReminderAt(o) && (
+                    <div className="mt-1 text-[11px]" style={{ color: "#7c3aed" }} data-testid={`last-reminder-${o.order_number}`} title="Último lembrete enviado por e-mail">
+                      Lembrete: {new Date(lastReminderAt(o)).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                      {o.reminders_sent > 1 ? ` (${o.reminders_sent}x)` : ""}
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-1.5">

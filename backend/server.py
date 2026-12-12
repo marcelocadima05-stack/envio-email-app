@@ -2577,6 +2577,7 @@ async def _send_reminder_and_record(order: dict) -> dict:
         msg_id = await _send_payment_reminder_email(order)
         update = {
             "last_reminder_at": now_iso,
+            "last_reminder_ok_at": now_iso,
             "last_reminder_id": msg_id,
             "last_reminder_error": None,
         }
@@ -2682,6 +2683,20 @@ def _reminder_status_query(key: str) -> dict:
 
 
 _HAS_EMAIL = {"customer_email": {"$nin": [None, ""]}}
+REMIND_COOLDOWN_HOURS = 2
+
+
+def _not_recently_reminded() -> dict:
+    """Orders that did NOT get a successful reminder within the cooldown window."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=REMIND_COOLDOWN_HOURS)).isoformat()
+    return {"$nor": [
+        {"last_reminder_ok_at": {"$gte": cutoff}},
+        {
+            "last_reminder_ok_at": {"$exists": False},
+            "last_reminder_error": {"$in": [None, ""]},
+            "last_reminder_at": {"$gte": cutoff},
+        },
+    ]}
 
 
 @api_router.get("/admin/reminders/counts")
@@ -2690,10 +2705,15 @@ async def admin_reminder_counts(_: dict = Depends(require_admin)):
     out = {}
     for key in REMIND_STATUS_KEYS:
         q = _reminder_status_query(key)
+        with_email = await db.orders.count_documents({"$and": [q, _HAS_EMAIL]})
+        to_send = await db.orders.count_documents({"$and": [q, _HAS_EMAIL, _not_recently_reminded()]})
         out[key] = {
             "total": await db.orders.count_documents(q),
-            "with_email": await db.orders.count_documents({**q, **_HAS_EMAIL}),
+            "with_email": with_email,
+            "to_send": to_send,
+            "recent": with_email - to_send,
         }
+    out["cooldown_hours"] = REMIND_COOLDOWN_HOURS
     return out
 
 
@@ -2705,7 +2725,9 @@ async def admin_send_reminder_bulk(payload: Optional[RemindAllPayload] = None, _
     chosen = [k for k in requested if k in REMIND_STATUS_KEYS]
     if not chosen:
         raise HTTPException(status_code=400, detail="Selecione ao menos um status")
-    query = {"$and": [{"$or": [_reminder_status_query(k) for k in chosen]}, _HAS_EMAIL]}
+    base = {"$and": [{"$or": [_reminder_status_query(k) for k in chosen]}, _HAS_EMAIL]}
+    with_email = await db.orders.count_documents(base)
+    query = {"$and": [base, _not_recently_reminded()]}
     eligible = await db.orders.find(query, {"_id": 0}).sort("created_at", 1).to_list(5000)
     sent = 0
     failed = 0
@@ -2723,6 +2745,8 @@ async def admin_send_reminder_bulk(payload: Optional[RemindAllPayload] = None, _
         "ok": True,
         "statuses": chosen,
         "eligible": len(eligible),
+        "skipped_recent": with_email - len(eligible),
+        "cooldown_hours": REMIND_COOLDOWN_HOURS,
         "sent": sent,
         "failed": failed,
         "errors": errors[:10],

@@ -35,7 +35,9 @@ export default function ReminderModal({ onClose, onDone }) {
   }, [token]);
 
   const toggle = (k) => setSelected((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]));
-  const recipients = counts ? selected.reduce((n, k) => n + (counts[k]?.with_email || 0), 0) : 0;
+  const recipients = counts ? selected.reduce((n, k) => n + (counts[k]?.to_send || 0), 0) : 0;
+  const skipped = counts ? selected.reduce((n, k) => n + (counts[k]?.recent || 0), 0) : 0;
+  const hours = counts?.cooldown_hours || 2;
 
   const send = async () => {
     setSending(true);
@@ -70,7 +72,7 @@ export default function ReminderModal({ onClose, onDone }) {
           {!result && (
             <>
               <p className="text-[14px] mb-4" style={{ color: "#4b5563" }}>
-                Escolha para quais status enviar. Só recebem os pedidos que têm e-mail cadastrado.
+                Escolha para quais status enviar. Só recebem os pedidos que têm e-mail cadastrado e que não receberam lembrete nas últimas {hours} horas.
               </p>
               <div className="space-y-2.5">
                 {OPTIONS.map((o) => {
@@ -100,8 +102,15 @@ export default function ReminderModal({ onClose, onDone }) {
                       <span className="text-right text-[12.5px] whitespace-nowrap" style={{ color: "#374151" }} data-testid={`reminder-count-${o.key}`}>
                         {c ? (
                           <>
-                            <strong className="text-[15px]">{c.with_email}</strong> com e-mail
-                            <span className="block" style={{ color: "#9ca3af" }}>{c.total} no total</span>
+                            <strong className="text-[15px]" data-testid={`reminder-to-send-${o.key}`}>{c.to_send}</strong> a enviar
+                            <span className="block" style={{ color: "#9ca3af" }}>
+                              {c.total} no total · {c.with_email} com e-mail
+                            </span>
+                            {c.recent > 0 && (
+                              <span className="block" style={{ color: "#b45309" }} data-testid={`reminder-recent-${o.key}`}>
+                                {c.recent} recebeu há menos de {hours}h
+                              </span>
+                            )}
                           </>
                         ) : (
                           "…"
@@ -115,6 +124,7 @@ export default function ReminderModal({ onClose, onDone }) {
               <div className="flex items-center justify-between mt-5">
                 <span className="text-[13px]" style={{ color: "#4b5563" }} data-testid="reminder-recipients">
                   {recipients} destinatário{recipients === 1 ? "" : "s"} selecionado{recipients === 1 ? "" : "s"}
+                  {skipped > 0 && <span style={{ color: "#b45309" }}> · {skipped} ignorado{skipped === 1 ? "" : "s"} (lembrete recente)</span>}
                 </span>
                 <div className="flex gap-2">
                   <button onClick={onClose} disabled={sending} className="px-4 py-2 rounded-md text-[13px] font-semibold" style={{ border: "1px solid #e5e7eb" }} data-testid="reminder-cancel">
@@ -140,6 +150,11 @@ export default function ReminderModal({ onClose, onDone }) {
               <p className="text-[16px] font-bold mb-1" style={{ color: "#111827" }}>
                 Lembretes enviados: {result.sent} de {result.eligible}
               </p>
+              {result.skipped_recent > 0 && (
+                <p className="text-[13px]" style={{ color: "#b45309" }} data-testid="reminder-skipped">
+                  {result.skipped_recent} pedido{result.skipped_recent === 1 ? "" : "s"} ignorado{result.skipped_recent === 1 ? "" : "s"}: já receberam lembrete nas últimas {result.cooldown_hours}h.
+                </p>
+              )}
               {result.failed > 0 && (
                 <p className="text-[13px]" style={{ color: "#b91c1c" }}>
                   {result.failed} falharam. {friendlyError(result.errors?.[0]?.error)}
