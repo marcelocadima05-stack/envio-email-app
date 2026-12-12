@@ -1,0 +1,18 @@
+{
+  "summary": "Checked 3 things: the 20-min reservation countdown on /pagamento-cartao, the 20-min PIX countdown on /pix, and the auto payment-reminder cron. All passed. /pagamento-cartao: a deadline of now+4s ran out, and the page stayed on /pagamento-cartao, inside the iframe #countdown restarted to 'A reserva expira em 19:57', dr_cart was kept and dr_reservation_deadline was about now+20min. A reload with an expired deadline restarted it the same way. /pix: with the Playwright clock fast-forwarded 20m07s and then 40m, the badge showed 'Expira em 19:57' and 'Expira em 19:58', the 'Prazo para pagamento' text moved forward (03:21 -> 03:42 -> 04:02), dr_pix_deadline was renewed, 'Ingressos liberados' never appeared and the URL stayed /pix. Cron: no or wrong Bearer token gives 401; the right one gives 200 {accepted:true}. A temporary order (TESTE TEMP, delivered@resend.dev, created 25 min ago) got auto_reminder_sent_at, auto_reminder_at, last_reminder_ok_at and reminders_sent=1. A second cron call did not send again (reminders_sent stayed 1, server log sent=0). GET /api/admin/activity listed exactly one 'email_reminder_auto' event for it. The temporary order was then deleted. The real orders BRENO #25833978 and DONAS #28923990 were not changed by the tests (reminders_sent the same before and after).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_auto_reminder_cron.py", "/app/test_reports/pytest/pytest_auto_reminder.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "create_order calls asyncio.create_task(_auto_reminder_after_delay(...)) without keeping a reference to the task. Python can garbage-collect such a task before it runs. Keep the tasks in a module-level set and remove each one when it finishes. Low risk: the cron is the safety net.",
+    "The in-process 20-min timer is lost every time the server reloads or restarts. Seen here: DONAS #28923990 (created 02:33:19) got its auto reminder at 03:00:02, from the cron, not at about 02:53. Exact 20-min timing therefore depends on how often the cron runs.",
+    "Activity feed reminder query is limited to 30 orders sorted by last_reminder_at, so older auto reminders drop out of the feed once there is a lot of traffic. Probably fine."
+  ],
+  "updated_files": ["/app/backend/tests/test_auto_reminder_cron.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "One temporary order (customer_name 'TESTE TEMP', order_number TEST<random>, email delivered@resend.dev) was created by the pytest fixture and deleted by its id at teardown. One reminder e-mail went to delivered@resend.dev only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The real cart format in localStorage is dr_cart={items:[...],savedAt}. A bare array gets overwritten by CartContext. Use the frame whose URL contains 'pagamento-cartao.html' or 'pix.html' (iframe). page.clock.install raised an error about 'controller' but clock.fast_forward/run_for still worked. The test file test_auto_reminder_cron.py is safe to re-run: it uses pymongo through backend/.env MONGO_URL and creates and deletes its own order."
+}

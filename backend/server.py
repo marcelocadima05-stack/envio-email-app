@@ -1708,7 +1708,9 @@ async def create_order(payload: OrderCreatePayload, request: Request):
         expires_at=(now + timedelta(minutes=30)).isoformat(),
     ).model_dump()
     await db.orders.insert_one(doc)
-    asyncio.create_task(_auto_reminder_after_delay(doc["id"]))
+    _t = asyncio.create_task(_auto_reminder_after_delay(doc["id"]))
+    _BG_TASKS.add(_t)
+    _t.add_done_callback(_BG_TASKS.discard)
 
     # Keep a standalone "profile" snapshot of the billing data, keyed by whichever
     # owner id is present, so a later purchase on /dados can prefill automatically.
@@ -2693,6 +2695,7 @@ def _reminder_status_query(key: str) -> dict:
     return {"status": "paid"}
 
 
+_BG_TASKS: set = set()
 _HAS_EMAIL = {"customer_email": {"$nin": [None, ""]}}
 REMIND_COOLDOWN_HOURS = 2
 
