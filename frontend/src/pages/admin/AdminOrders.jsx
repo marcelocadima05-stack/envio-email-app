@@ -304,8 +304,8 @@ export default function AdminOrders() {
     <div className="px-3 py-4 md:px-8 md:py-8" style={{ fontFamily: FONT }}>
       <StatCards stats={cardStats} ordersQuery={ordersQuery} visitsQuery={visitsQuery} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+      <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 mb-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 w-full lg:w-auto">
           <h1 className="font-bold" style={{ fontSize: "24px", color: "rgb(51,51,51)" }}>
             Pedidos
           </h1>
@@ -323,12 +323,12 @@ export default function AdminOrders() {
             placeholder="Digite aqui..."
             value={codeText}
             onChange={(e) => setCodeText(e.target.value)}
-            className="px-3 py-1.5 rounded-md text-[14px] bg-white transition-colors focus:outline-none focus:border-[var(--tm-blue)] flex-1 min-w-0 w-full sm:w-[360px] sm:flex-none"
+            className="px-3 py-1.5 rounded-md text-[14px] bg-white transition-colors focus:outline-none focus:border-[var(--tm-blue)] flex-1 min-w-0 w-full sm:w-[200px] sm:flex-none"
             style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }}
             data-testid="orders-title-input"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto" data-testid="orders-filter">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 w-full lg:w-auto" data-testid="orders-filter">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -355,7 +355,7 @@ export default function AdminOrders() {
           </button>
           <button
             onClick={load}
-            className="md:ml-2 px-3 py-1.5 rounded-md text-[13px] font-semibold transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-md text-[13px] font-semibold transition-colors flex items-center gap-1.5"
             style={{ backgroundColor: "#fff", color: "rgb(51,51,51)", border: "1px solid #e5e7eb" }}
             data-testid="refresh-orders"
             title="Atualizar lista"
@@ -366,7 +366,7 @@ export default function AdminOrders() {
           </button>
           <button
             onClick={downloadAll}
-            className="md:ml-2 px-3 py-1.5 rounded-md text-[13px] font-semibold text-white transition-colors"
+            className="px-3 py-1.5 rounded-md text-[13px] font-semibold text-white transition-colors"
             style={{ backgroundColor: "#16a34a", border: "1px solid #16a34a" }}
             data-testid="download-all-orders"
           >
@@ -383,7 +383,7 @@ export default function AdminOrders() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mb-4" data-testid="orders-advanced-filters">
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 mb-3" data-testid="orders-advanced-filters">
         <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="period-filter-select" title="Filtrar por data de criação">
           <option value="all">Todo o período</option>
           <option value="today">Hoje</option>
@@ -399,13 +399,13 @@ export default function AdminOrders() {
             <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="px-2 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db" }} data-testid="period-to-input" aria-label="Data final" />
           </>
         )}
-        <select value={venueFilter} onChange={(e) => setVenueFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-full sm:max-w-[320px]" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="venue-filter-select" title="Filtrar por evento / local">
+        <select value={venueFilter} onChange={(e) => setVenueFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-full sm:max-w-[230px] min-w-0" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="venue-filter-select" title="Filtrar por evento / local">
           <option value="all">Todos os eventos / locais</option>
           {options.venues.map((v) => (
             <option key={v.value} value={v.value}>{v.value} ({v.count})</option>
           ))}
         </select>
-        <select value={pixKeyFilter} onChange={(e) => setPixKeyFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-full sm:max-w-[300px]" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="pixkey-filter-select" title="Filtrar pela chave PIX usada no QR Code">
+        <select value={pixKeyFilter} onChange={(e) => setPixKeyFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-full sm:max-w-[200px] min-w-0" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="pixkey-filter-select" title="Filtrar pela chave PIX usada no QR Code">
           <option value="all">Todas as chaves PIX</option>
           {options.pix_keys.map((k) => (
             <option key={k.value} value={k.value}>{k.value} ({k.count})</option>
@@ -437,13 +437,13 @@ export default function AdminOrders() {
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
               <th className="px-4 py-3 font-semibold">Cliente</th>
-              <th className="px-4 py-3 font-semibold w-[110px]">Evento</th>
+              <th className="px-4 py-3 font-semibold">Evento</th>
               <th className="px-4 py-3 font-semibold">Dispositivo</th>
               <th className="px-4 py-3 font-semibold">Localização</th>
               <th className="px-4 py-3 font-semibold">Qtd</th>
               <th className="px-4 py-3 font-semibold">Total</th>
               <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold min-w-[150px]">Criado em</th>
+              <th className="px-4 py-3 font-semibold">Criado em</th>
               <th className="px-4 py-3 font-semibold text-right">Ações</th>
             </tr>
           </thead>
@@ -482,7 +482,7 @@ export default function AdminOrders() {
                     </div>
                   </div>
                 </td>
-                <td data-label="Evento" className="px-4 py-3 md:w-[110px]">
+                <td data-label="Evento" className="px-4 py-3">
                   <div className="font-semibold" style={{ color: "rgb(51,51,51)" }} data-testid={`event-title-${o.order_number}`}>
                     {o.event_title}
                   </div>
@@ -517,7 +517,7 @@ export default function AdminOrders() {
                 <td data-label="Status" className="px-4 py-3">
                   <OrderStatusBadge order={o} />
                 </td>
-                <td data-label="Criado em" className="px-4 py-3 text-[12px] text-gray-500 min-w-[150px]">
+                <td data-label="Criado em" className="px-4 py-3 text-[12px] text-gray-500">
                   {new Date(o.created_at).toLocaleString("pt-BR")}
                   {lastReminderAt(o) && (
                     <div className="mt-1 text-[11px]" style={{ color: "#7c3aed" }} data-testid={`last-reminder-${o.order_number}`} title="Último lembrete enviado por e-mail">

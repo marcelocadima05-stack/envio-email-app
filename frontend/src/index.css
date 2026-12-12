@@ -165,3 +165,18 @@ code {
     .admin-root .stat-grid > button > div:nth-child(3) { margin-top: 6px; font-size: 11px; }
     .admin-root .stat-grid > button:first-child { grid-column: span 2; }
 }
+
+@media (min-width: 768px) {
+    .admin-root table.rt th,
+    .admin-root table.rt td { padding: 8px 7px !important; font-size: 12.5px !important; white-space: nowrap; }
+    .admin-root table.rt td .text-\[12px\],
+    .admin-root table.rt td .text-\[11px\] { font-size: 11px !important; }
+    .admin-root [data-testid="orders-filter"] select,
+    .admin-root [data-testid="orders-filter"] button,
+    .admin-root [data-testid="orders-advanced-filters"] select,
+    .admin-root [data-testid="orders-advanced-filters"] button,
+    .admin-root [data-testid="orders-advanced-filters"] input { font-size: 12px !important; padding: 4px 8px !important; }
+    .admin-root [data-testid="orders-title-input"] { font-size: 12px !important; padding: 5px 8px !important; }
+    .admin-root [data-testid="online-now-counter"] { white-space: nowrap; font-size: 11px; padding: 3px 8px; }
+    .admin-root [data-testid="orders-advanced-filters"] span { white-space: nowrap; font-size: 12px !important; }
+}
