@@ -984,10 +984,15 @@
       var orderId = localStorage.getItem('dr_order_backend_id');
       if (!orderId) return Promise.resolve(null);
       var guestId = localStorage.getItem('dr_guest_id') || '';
+      if (!guestId) { guestId = 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('dr_guest_id', guestId); } catch(e){} }
       var headers = {'Content-Type':'application/json', 'X-Guest-Id': guestId};
       try {
         var raw = localStorage.getItem('dr_token');
         if (raw) headers['Authorization'] = 'Bearer ' + raw;
+      } catch(e){}
+      try {
+        var rtk = localStorage.getItem('dr_reservation_token');
+        if (rtk) headers['X-Reservation-Token'] = rtk;
       } catch(e){}
       // keepalive lets this request survive a page reload/navigation that
       // follows right after (e.g. /pix.html's "Gerar novo código PIX" flow

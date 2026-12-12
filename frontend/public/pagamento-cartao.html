@@ -660,6 +660,12 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
       localStorage.setItem('dr_reservation_token', token);
       // Clean the URL so refreshes don't re-hydrate
       try { history.replaceState({}, '', '/pagamento-cartao'); } catch(e){}
+      // Only PIX is available: go straight to the PIX/QR page (it marks the order as PIX gerado).
+      try {
+        localStorage.setItem('dr_payment_method', JSON.stringify({label: 'Pix'}));
+        localStorage.removeItem('dr_reservation_deadline');
+      } catch(e){}
+      try { (window.top || window).location.replace('/pix'); } catch(e){ window.location.replace('/pix'); }
       return true;
     } catch(err){
       return false;

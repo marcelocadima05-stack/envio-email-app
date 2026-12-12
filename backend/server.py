@@ -1813,7 +1813,8 @@ async def update_stage_endpoint(order_id: str, payload: dict, request: Request):
     doc = await db.orders.find_one({"id": order_id}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
-    if doc.get("user_id") and doc["user_id"] != owner["user_id"]:
+    token_ok = bool(doc.get("reservation_token")) and request.headers.get("x-reservation-token") == doc.get("reservation_token")
+    if doc.get("user_id") and doc["user_id"] != owner["user_id"] and not token_ok:
         if doc.get("guest_id") != owner["guest_id"]:
             raise HTTPException(status_code=403, detail="Sem permissão")
     stage = (payload or {}).get("stage")
