@@ -1,5 +1,5 @@
 import requests, uuid, re, time, subprocess
-B="https://boas-vindas-4--4a5ytb4s.preview.emergentagent.com"
+B="https://pedido-email--4dnuhyl5.preview.emergentagent.com"
 API=B+"/api"
 EXP=B+"/api/qr/"
 g="TEST_"+uuid.uuid4().hex[:12]

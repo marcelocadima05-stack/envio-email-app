@@ -271,3 +271,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Cooldown de lembretes (12/Dez/2026)
 - `remind-all` ignora pedidos com lembrete enviado com sucesso nas últimas `REMIND_COOLDOWN_HOURS` (=2h) via `last_reminder_ok_at` (fallback legado). `counts` devolve `to_send`/`recent`. UI: modal mostra "a enviar" e "receberam há menos de 2h"; tabela mostra "Lembrete: dd/mm hh:mm (Nx)"; modal do pedido mostra "Último lembrete". Testado (iteration_45, pytest tests/test_reminder_cooldown.py).
 - Conhecido: envio duplo simultâneo (2 cliques/2 admins) não é atômico; o botão por linha "Enviar lembrete" ignora o cooldown (ação manual).
+
+## Reimportação (12/Dez/2026)
+- Recriados backend/.env e frontend/.env (preview c140fc86...), pip + yarn reinstalados, banco reseedado (32 eventos + 8 venues), test_credentials.md recriado.
+- E-mail: EMERGENT_EMAIL_KEY provisória cadastrada (via integration_expert); envio de teste ao proxy retornou id (OK). Pendência: usuário cadastrará a própria chave Resend (painel → Configurações → Configuração de E-mail) ao final.
