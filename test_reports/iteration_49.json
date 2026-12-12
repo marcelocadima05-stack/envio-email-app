@@ -1,0 +1,26 @@
+{
+  "summary": "Tested the Resend throttle and 429 retry fix in email_service._send_via_resend using mocks only. No real network calls and no real e-mails. All 7 tests pass. 12 concurrent _send_via_emergent calls in Resend mode all succeeded, with no 429s, in 6.65s. The minimum gap between real posts was 0.601s. A single 429 is retried after Retry-After 1s and then succeeds. Four 429s in a row raise RuntimeError containing 'HTTP 429' after exactly 4 posts. A 422 is not retried. Regression check: POST /api/admin/orders/remind-all with statuses [] returns 400 'Selecione ao menos um status', and without auth it returns 401/403. As instructed, I did not call it with real statuses, so the 200 response with eligible/sent/failed keys was not checked live. The emergent provider path is unchanged in the code.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/orders/remind-all", "issue": "With Resend, the bulk send now takes about 0.6s per e-mail, run in sequence inside one HTTP request. Around 100 or more eligible orders would take over 60s and could hit the ingress or browser timeout, so the UI may show an error while sends continue. Consider a background job with progress polling, or warn the admin for large batches."},
+      {"endpoint": "email_service._resend_lock", "issue": "The asyncio.Lock is created at module import. It works with a single uvicorn loop, but on Python 3.11 it becomes tied to the first loop that uses it under contention. Reusing it under a different event loop (tests, scripts) raises RuntimeError. The tests reset it per test. Low risk in production."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_resend_throttle.py", "/app/test_reports/pytest/resend_throttle.xml"],
+  "action_items": [
+    "Optional: move the bulk reminder send to a background task, or warn when there are many eligible orders, since Resend throttling makes it about 0.6s per e-mail"
+  ],
+  "critical_code_review_comments": [
+    "The throttle holds the lock while sleeping, so every Resend post in the process is serialized. This is correct for a per-account limit, but reservation and ticket e-mails also wait in the same queue during a bulk send.",
+    "The retry sleep for a 429 happens outside the lock, so other senders can go ahead. That is fine.",
+    "email_service.py is about 1060 lines, above the 700-line guideline; consider splitting the templates out."
+  ],
+  "updated_files": ["/app/backend/tests/test_resend_throttle.py"],
+  "success_rate": {"backend": "100% (7/7)", "frontend": "N/A"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "test_resend_throttle.py runs with asyncio.run (pytest-asyncio is not installed). It monkeypatches httpx.AsyncClient.post, email_service._cfg, _resend_lock and _resend_last. Run it with -p no:xdist. Admin login: POST /api/admin/login {username: donas, password: Seinao10@@}. Never call remind-all with real statuses, because that sends to real customers."
+}
