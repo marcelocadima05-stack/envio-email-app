@@ -604,22 +604,50 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
       }
       // Rebuild dr_cart with a single aggregated item (reservation link doesn't
       // carry per-day breakdown; we show it under the session label).
-      var cart = {
-        items: [{
-          day: order.session_label || 'Reserva',
-          sector: (order.sector_name || '').split(' - ')[0] || '',
-          ticket: (order.sector_name || '').split(' - ').slice(1).join(' - ') || order.sector_name || '',
-          unit: order.qty > 0 ? (order.subtotal / order.qty) : order.subtotal,
-          fee: order.qty > 0 ? ((order.service_fee || 0) / order.qty) : (order.service_fee || 0),
-          qty: order.qty || 1,
-          eventTitle: order.event_title || '',
-          venueSlug: order.event_slug || ''
-        }],
-        event_meta: {
-          slug: order.event_slug, title: order.event_title,
-          subtitle: order.event_subtitle, venue: order.venue, poster: order.poster
+      function slugFor(it){
+        var v = ((it.venue || '') + ' ' + (it.sector || '')).toLowerCase();
+        if (v.indexOf('frisa') > -1) return 'camarote-frisas';
+        if (v.indexOf('cadeira') > -1) return 'camarote-cadeiras-individuais';
+        if (v.indexOf('arquibancada') > -1) return (v.indexOf('par') > -1 && v.indexOf('ímpar') < 0 && v.indexOf('impar') < 0) ? 'camarote-arquibancadas-pares' : 'camarote-arquibancadas-impares';
+        return '';
+      }
+      var cart;
+      if (Array.isArray(order.items) && order.items.length) {
+        cart = {
+          items: order.items.map(function(it){
+            var c = Object.assign({}, it);
+            c.eventTitle = order.event_title || '';
+            c.venueSlug = slugFor(it) || (order.event_slug || '');
+            return c;
+          }),
+          event_meta: {
+            slug: order.event_slug, title: order.event_title,
+            subtitle: order.event_subtitle, venue: order.venue, poster: order.poster
+          }
+        };
+      } else {
+        cart = {
+          items: [{
+            day: order.session_label || 'Reserva',
+            sector: (order.sector_name || '').split(' - ')[0] || '',
+            ticket: (order.sector_name || '').split(' - ').slice(1).join(' - ') || order.sector_name || '',
+            unit: order.qty > 0 ? (order.subtotal / order.qty) : order.subtotal,
+            fee: order.qty > 0 ? ((order.service_fee || 0) / order.qty) : (order.service_fee || 0),
+            qty: order.qty || 1,
+            eventTitle: order.event_title || '',
+            venueSlug: order.event_slug || ''
+          }],
+          event_meta: {
+            slug: order.event_slug, title: order.event_title,
+            subtitle: order.event_subtitle, venue: order.venue, poster: order.poster
+          }
+        };
+      }
+      try {
+        if (!localStorage.getItem('dr_delivery')) {
+          localStorage.setItem('dr_delivery', JSON.stringify({id: 'APP', label: 'Ingresso Digital no Aplicativo (mais seguro)'}));
         }
-      };
+      } catch(e){}
       localStorage.setItem('dr_cart', JSON.stringify(cart));
       if (order.with_insurance) {
         localStorage.setItem('dr_insurance', JSON.stringify({selected:true, value: order.insurance_amount||0}));
