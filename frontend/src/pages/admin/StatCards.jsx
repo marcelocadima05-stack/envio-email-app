@@ -61,7 +61,7 @@ export default function StatCards({ stats, onClosed, ordersQuery = "", visitsQue
         <StatCard
           label="Acessos"
           value={(stats.total_visits || 0).toLocaleString("pt-BR")}
-          subtitle={`Visitantes únicos • ${(stats.total_pageviews || 0).toLocaleString("pt-BR")} páginas vistas`}
+          subtitle="Visitantes únicos"
           color={{ iconBg: "#ede9fe", iconFg: "#7c3aed", bar: "#8b5cf6" }}
           icon={<Eye size={18} />}
           testid="stat-card-accesses"
