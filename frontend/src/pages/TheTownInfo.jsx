@@ -7,7 +7,6 @@ export default function TheTownInfo() {
       <style>{".tt-info p{margin:0 0 14px;line-height:1.6}.tt-info img{max-width:100%}.tt-info ul{list-style:disc;margin:0 0 14px;padding-left:22px}.tt-info li{margin:0 0 8px;line-height:1.6;display:list-item}"}</style>
       <h3 style={{ ...H, marginTop: 0 }}>Venda geral The Town Card</h3>
       <p>A venda geral do The Town Card começa em 15/12, às 12h, exclusivamente através do site Ticketmaster.com.br.</p>
-      <p>Na venda geral você poderá adquirir até 04 (quatro) cards por CPF, intercalando entre os setores disponíveis à venda, sendo no máximo 01 (uma) meia entrada por setor.</p>
       <p>O The Town Club não é válido como ingresso para acesso ao festival.</p>
 
       <h3 style={H}>Setores:</h3>
@@ -30,7 +29,7 @@ export default function TheTownInfo() {
       <p>Conheça o The Town Club, suas categorias e benefícios em club.thetown.com.br</p>
 
       <h3 style={H}>Clientes Mercado Pago</h3>
-      <p>Clientes que efetuarem a compra com o cartão de crédito Mercado Pago terão direito a 15% de desconto nos ingressos na modalidade inteira e parcelamento em até 8x sem juros. As condições promocionais são válidas para a aquisição de até 4 (quatro) The Town Cards por CPF, podendo combinar os setores Pista, Pista Premium e VIP, observado o limite de 1 (uma) meia-entrada por setor, conforme o regulamento da venda do The Town Card, disponível em https://thetown.com.br/</p>
+      <p>Clientes que efetuarem a compra com o cartão de crédito Mercado Pago terão direito a 15% de desconto nos ingressos na modalidade inteira e parcelamento em até 8x sem juros. As condições promocionais estão sujeitas ao regulamento da venda do The Town Card, disponível em https://thetown.com.br/</p>
       <p>O desconto não é cumulativo com outros descontos e não se aplica às modalidades de meia-entrada asseguradas pela legislação aplicável, para as quais será válido exclusivamente o benefício de parcelamento em até 8x sem juros. Consulte as condições de meia entrada em https://thetown.com.br/pt/faq/. A concessão do cartão de crédito Mercado Pago está sujeita à aprovação. As condições promocionais estão sujeitas à disponibilidade de ingressos, de limite de crédito e à aprovação da transação.</p>
       <p>Durante o processo de compra, selecione o tipo de ingresso Mercado Pago e efetue a compra utilizando seu cartão de crédito Mercado Pago.</p>
 
