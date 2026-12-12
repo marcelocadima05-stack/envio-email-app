@@ -2941,6 +2941,76 @@ async def admin_patch_event(slug: str, payload: EventPatch, _: dict = Depends(re
     return {"ok": True}
 
 
+SITE_EVENTS_SEED = [
+    {
+        "slug": "rio-carnaval", "title": "Rio Carnaval 2027 - Magia Sem Fim",
+        "date_label": "07, 08, 09 e 13 de Fevereiro de 2027", "location": "Rio de Janeiro/RJ",
+        "image": "/experiences/riocarnaval.jpg", "route": "/event/rio-carnaval", "status": "published", "order": 1,
+    },
+    {
+        "slug": "the-town-card", "title": "The Town Card",
+        "date_label": "04, 05, 06, 11 e 12 de Setembro de 2027", "location": "Autódromo de Interlagos · São Paulo/SP",
+        "image": "https://customer-assets-cm19k8pv.emergentagent.net/job_projeto-email-2--413vx753/artifacts/31649b3c0398957d_imgi_443_bf16e619-d99d-4cce-a978-8a4d9bb3e92e-tmcardclubprevendaabertasbannerhomemobile640x64027.11abv1.gif",
+        "route": "/event/the-town-card", "status": "published", "order": 2,
+    },
+]
+
+
+async def ensure_site_events():
+    for ev in SITE_EVENTS_SEED:
+        await db.site_events.update_one({"slug": ev["slug"]}, {"$setOnInsert": ev}, upsert=True)
+
+
+def _order_event_slug(o: dict) -> str:
+    blob = f"{o.get('event_slug', '')} {o.get('event_title', '')}".lower()
+    return "the-town-card" if "the-town" in blob or "the town" in blob else "rio-carnaval"
+
+
+@api_router.get("/admin/site-events")
+async def admin_site_events(_: dict = Depends(require_admin)):
+    await ensure_site_events()
+    docs = await db.site_events.find({}, {"_id": 0}).sort("order", 1).to_list(200)
+    stats = {d["slug"]: {"tickets": 0, "received": 0.0, "orders": 0, "visits": 0} for d in docs}
+    async for o in db.orders.find({}, {"_id": 0, "event_slug": 1, "event_title": 1, "status": 1, "qty": 1, "total": 1}):
+        st = stats.get(_order_event_slug(o))
+        if st is None:
+            continue
+        st["orders"] += 1
+        if o.get("status") == "paid":
+            st["tickets"] += int(o.get("qty") or 0)
+            st["received"] += float(o.get("total") or 0)
+    for d in docs:
+        paths = [k for k, v in VISIT_PATH_CANONICAL.items() if v == d["route"]]
+        ids = await db.visits.distinct("visitor_id", {"path": {"$in": paths}})
+        stats[d["slug"]]["visits"] = len(ids)
+        stats[d["slug"]]["received"] = round(stats[d["slug"]]["received"], 2)
+        d["stats"] = stats[d["slug"]]
+    return docs
+
+
+class SiteEventPatch(BaseModel):
+    title: Optional[str] = None
+    date_label: Optional[str] = None
+    location: Optional[str] = None
+    image: Optional[str] = None
+    status: Optional[str] = None
+
+
+@api_router.patch("/admin/site-events/{slug}")
+async def admin_patch_site_event(slug: str, payload: SiteEventPatch, _: dict = Depends(require_admin)):
+    update = {k: v.strip() for k, v in payload.model_dump().items() if v is not None}
+    if update.get("status") and update["status"] not in ("published", "draft"):
+        raise HTTPException(status_code=400, detail="Status inválido")
+    if update.get("title") == "":
+        raise HTTPException(status_code=400, detail="Informe o título")
+    if update:
+        res = await db.site_events.update_one({"slug": slug}, {"$set": update})
+        if res.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Evento não encontrado")
+    return {"ok": True}
+
+
+
 class BannerPayload(BaseModel):
     enabled: bool
     text: str = ""

@@ -305,3 +305,6 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - 3 páginas de compra (CamaroteLayout variant accordion, tudo disponível, sem "esgotado"): `/event/the-town-card/pista` (940 / 470 / MP 799), `/pista-premium` (2.145 / 1.072,50 / MP 1.823,25), `/vip` (3.965 / 3.495 / MP 3.824). Máx. 4 por tipo. Info em `TheTownInfo.jsx`; hero `/the-town/hero.gif`.
 - Botões COMPRE JÁ de `the-town.html` levam às 3 páginas. CartBar/CartContext reconhecem `/event/the-town-card/*`. Fluxo até /checkout validado; PIX/pagamento não retestados.
 - Pré-venda removida dos textos; imagens de hero originais (com "CLUB pré-venda") não usadas.
+
+## Painel > Eventos (12/Dez/2026)
+- `/donaspainel/eventos` virou "Meus eventos": cards (Rio Carnaval, The Town Card) com status, título, data, local, rota, ingressos vendidos/recebido (pedidos pagos), visitas únicas e pedidos; abas Todos/Publicados/Rascunhos; Editar (modal: título, data, local, imagem, status) e Ver página. Backend: `GET/PATCH /api/admin/site-events` (coleção `site_events`, seed automático). Pedido → evento: `event_slug/event_title` contendo "the town" ⇒ The Town, senão Rio Carnaval. Status Rascunho é só rótulo (ainda não esconde o evento na home).
