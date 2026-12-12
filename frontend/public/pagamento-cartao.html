@@ -682,15 +682,9 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     function tick(){
       var remaining = deadline - Date.now();
       if (remaining <= 0) {
-        if (timer) clearInterval(timer);
-        if (el) el.textContent = 'Reserva expirada';
-        try {
-          localStorage.removeItem(KEY);
-          localStorage.removeItem('dr_cart');
-          localStorage.removeItem('dr_insurance');
-        } catch(e){}
-        try { window.top.location.href = '/'; } catch(e){ window.location.href = '/'; }
-        return;
+        deadline = Date.now() + MINUTES * 60 * 1000;
+        try { localStorage.setItem(KEY, String(deadline)); } catch(e){}
+        remaining = deadline - Date.now();
       }
       var totalSec = Math.ceil(remaining / 1000);
       var text = 'A reserva expira em ' + pad(Math.floor(totalSec / 60)) + ':' + pad(totalSec % 60);

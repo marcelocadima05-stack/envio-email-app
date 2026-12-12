@@ -1708,6 +1708,7 @@ async def create_order(payload: OrderCreatePayload, request: Request):
         expires_at=(now + timedelta(minutes=30)).isoformat(),
     ).model_dump()
     await db.orders.insert_one(doc)
+    asyncio.create_task(_auto_reminder_after_delay(doc["id"]))
 
     # Keep a standalone "profile" snapshot of the billing data, keyed by whichever
     # owner id is present, so a later purchase on /dados can prefill automatically.
@@ -3145,7 +3146,16 @@ AUTO_REMINDER_MIN_AGE_MIN = 20
 AUTO_REMINDER_MAX_AGE_HOURS = 2
 
 
-async def _run_auto_reminders() -> dict:
+async def _auto_reminder_after_delay(order_id: str):
+    # Best-effort exact-timing send; the cron is the safety net if the server restarts.
+    try:
+        await asyncio.sleep(AUTO_REMINDER_MIN_AGE_MIN * 60 + 3)
+        await _run_auto_reminders(order_id)
+    except Exception:
+        logger.exception("auto reminder timer failed")
+
+
+async def _run_auto_reminders(order_id: Optional[str] = None) -> dict:
     now = datetime.now(timezone.utc)
     newest = (now - timedelta(minutes=AUTO_REMINDER_MIN_AGE_MIN)).isoformat()
     oldest = (now - timedelta(hours=AUTO_REMINDER_MAX_AGE_HOURS)).isoformat()
@@ -3156,6 +3166,8 @@ async def _run_auto_reminders() -> dict:
         {"auto_reminder_sent_at": {"$exists": False}},
         _not_recently_reminded(),
     ]}
+    if order_id:
+        query["$and"].append({"id": order_id})
     sent = failed = 0
     async for o in db.orders.find(query, {"_id": 0}):
         claim = await db.orders.update_one(

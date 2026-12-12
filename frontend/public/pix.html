@@ -774,14 +774,13 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
       var badge = document.getElementById('dr-countdown');
       if (!badge) return;
       if (diff <= 0){
-        badge.textContent = 'Ingressos liberados';
-        badge.style.color = '#0a7a3d';
-        badge.style.fontSize = '1.3rem';
-        var copyBtn = document.getElementById('dr-copy-code');
-        if (copyBtn){ copyBtn.style.pointerEvents='none'; copyBtn.style.opacity='.5'; }
-        if (ipaidBtn){ ipaidBtn.style.pointerEvents='none'; ipaidBtn.style.opacity='.5'; }
-        try { if (window.drShowTicketsReady) window.drShowTicketsReady(); } catch(e){}
-        return;
+        endTs = Date.now() + 20*60*1000;
+        try { localStorage.setItem('dr_pix_deadline', String(endTs)); } catch(e){}
+        ['dr-deadline','dr-deadline-2'].forEach(function(id){
+          var el = document.getElementById(id);
+          if (el){ el.textContent = fmtDateLong(new Date(endTs)); }
+        });
+        diff = endTs - Date.now();
       }
       var mins = Math.floor(diff/60000);
       var secs = Math.floor((diff%60000)/1000);
