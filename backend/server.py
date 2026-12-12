@@ -1572,7 +1572,7 @@ async def _dispatch_reservation_email(order: dict) -> None:
 
 @api_router.get("/reservations/{token}", response_model=Order)
 async def get_reservation_by_token(token: str):
-    """Loads a reservation by its URL token (used by the 'Pagar reserva' email link)."""
+    """Loads a reservation by its URL token (used by the reminder email payment link)."""
     if not token or len(token) < 8:
         raise HTTPException(status_code=404, detail="Reserva não encontrada")
     doc = await db.orders.find_one({"reservation_token": token}, {"_id": 0})
@@ -1722,7 +1722,7 @@ async def create_order(payload: OrderCreatePayload, request: Request):
     # Fire-and-forget Telegram notification
     asyncio.create_task(notify_new_order(doc))
 
-    # Fire-and-forget email with the reservation details and the "Pagar reserva" link.
+    # Fire-and-forget email with the reservation details.
     if customer_email:
         asyncio.create_task(_dispatch_reservation_email(doc))
 
@@ -2178,6 +2178,7 @@ async def admin_orders(
     date_to: Optional[str] = None,
     venue: Optional[str] = None,
     pix_key: Optional[str] = None,
+    presence: Optional[str] = None,
     _: dict = Depends(require_admin),
 ):
     query: dict = {}
@@ -2188,6 +2189,12 @@ async def admin_orders(
         query["created_at"] = created_range
     if venue:
         query["venue"] = venue
+    if presence in ("online", "offline"):
+        cutoff = (datetime.now(timezone.utc) - timedelta(seconds=8)).isoformat()
+        if presence == "online":
+            extra.append({"last_seen_at": {"$gte": cutoff}})
+        else:
+            extra.append({"$or": [{"last_seen_at": {"$exists": False}}, {"last_seen_at": None}, {"last_seen_at": {"$lt": cutoff}}]})
     if pix_key == "__none__":
         extra.append({"payment_stage": {"$in": ["pix_generated", "pix_copied"]}})
         query["pix_key_used"] = {"$in": [None, ""]}

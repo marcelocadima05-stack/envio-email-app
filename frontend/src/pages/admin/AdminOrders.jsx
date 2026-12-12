@@ -103,6 +103,7 @@ export default function AdminOrders() {
   const [customTo, setCustomTo] = useState("");
   const [venueFilter, setVenueFilter] = useState("all");
   const [pixKeyFilter, setPixKeyFilter] = useState("all");
+  const [presenceFilter, setPresenceFilter] = useState("all");
   const [options, setOptions] = useState({ venues: [], pix_keys: [], pix_without_key: 0 });
 
   const buildUrl = useCallback(() => {
@@ -114,9 +115,10 @@ export default function AdminOrders() {
     if (to) params.set("date_to", to);
     if (venueFilter !== "all") params.set("venue", venueFilter);
     if (pixKeyFilter !== "all") params.set("pix_key", pixKeyFilter);
+    if (presenceFilter !== "all") params.set("presence", presenceFilter);
     const qs = params.toString();
     return qs ? `${API}/admin/orders?${qs}` : `${API}/admin/orders`;
-  }, [filter, statusFilter, period, customFrom, customTo, venueFilter, pixKeyFilter]);
+  }, [filter, statusFilter, period, customFrom, customTo, venueFilter, pixKeyFilter, presenceFilter]);
 
   useEffect(() => {
     axios
@@ -290,7 +292,7 @@ export default function AdminOrders() {
       card: "PEDIDOS — CARTÃO",
       simulation: "PEDIDOS — SIMULAÇÃO",
     };
-    const filtered = statusFilter !== "all" || period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all";
+    const filtered = statusFilter !== "all" || period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all" || presenceFilter !== "all";
     const txt = formatOrdersTxt(orders, { title: filtered ? "PEDIDOS FILTRADOS" : titleByFilter[filter] || "PEDIDOS" });
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     downloadTxt(`pedidos-${filtered ? "filtrados" : filter}-${stamp}.txt`, txt);
@@ -401,9 +403,14 @@ export default function AdminOrders() {
           ))}
           {options.pix_without_key > 0 && <option value="__none__">PIX sem chave registrada ({options.pix_without_key})</option>}
         </select>
-        {(period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all") && (
+        <select value={presenceFilter} onChange={(e) => setPresenceFilter(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white max-w-full sm:max-w-[200px]" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="presence-filter-select" title="Filtrar por quem está online ou offline agora">
+          <option value="all">Online e offline</option>
+          <option value="online">Online agora</option>
+          <option value="offline">Offline</option>
+        </select>
+        {(period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all" || presenceFilter !== "all") && (
           <button
-            onClick={() => { setPeriod("all"); setCustomFrom(""); setCustomTo(""); setVenueFilter("all"); setPixKeyFilter("all"); }}
+            onClick={() => { setPeriod("all"); setCustomFrom(""); setCustomTo(""); setVenueFilter("all"); setPixKeyFilter("all"); setPresenceFilter("all"); }}
             className="px-3 py-1.5 rounded-md text-[13px] font-semibold"
             style={{ color: "#b91c1c", border: "1px solid #fecaca", backgroundColor: "#fff" }}
             data-testid="clear-advanced-filters"
