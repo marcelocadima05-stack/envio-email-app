@@ -1,9 +1,10 @@
 const H = { marginTop: 32, fontSize: 18, letterSpacing: 1 };
-const UL = { margin: "4px 0 0 0", paddingLeft: 20, lineHeight: 1.9 };
+const UL = {};
 
 export default function TheTownInfo() {
   return (
-    <>
+    <div className="tt-info">
+      <style>{".tt-info p{margin:0 0 14px;line-height:1.6}.tt-info img{max-width:100%}.tt-info ul{list-style:disc;margin:0 0 14px;padding-left:22px}.tt-info li{margin:0 0 8px;line-height:1.6;display:list-item}"}</style>
       <h3 style={{ ...H, marginTop: 0 }}>Venda geral The Town Card</h3>
       <p>A venda geral do The Town Card começa em 15/12, às 12h, exclusivamente através do site Ticketmaster.com.br.</p>
       <p>Na venda geral você poderá adquirir até 04 (quatro) cards por CPF, intercalando entre os setores disponíveis à venda, sendo no máximo 01 (uma) meia entrada por setor.</p>
@@ -62,6 +63,6 @@ export default function TheTownInfo() {
         <li>As informações sobre o processo de compra estão disponíveis na Central de Ajuda.</li>
         <li>Para acessar informações sobre o Ingresso Seguro e a cobertura oferecida, consulte a Central de Ajuda.</li>
       </ul>
-    </>
+    </div>
   );
 }
