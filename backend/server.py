@@ -2322,12 +2322,12 @@ async def admin_activity(limit: int = 30, _: dict = Depends(require_admin)):
     # Payment reminders (separate query: reminded orders are often older than the 60 newest)
     async for o in db.orders.find(
         {"reminder_history.0": {"$exists": True}},
-        {"_id": 0, "order_number": 1, "customer_name": 1, "billing": 1, "reminder_history": 1},
+        {"_id": 0, "order_number": 1, "customer_name": 1, "billing": 1, "reminder_history": 1, "auto_reminder_at": 1},
     ).sort("last_reminder_at", -1).limit(30):
         name = o.get("customer_name") or (o.get("billing") or {}).get("fullName") or "Visitante"
         for rem_at in (o.get("reminder_history") or []):
             events.append({
-                "kind": "email_reminder_sent",
+                "kind": "email_reminder_auto" if rem_at == o.get("auto_reminder_at") else "email_reminder_sent",
                 "at": rem_at,
                 "customer_name": name,
                 "order_number": o.get("order_number") or "",
@@ -2589,6 +2589,8 @@ async def _send_reminder_and_record(order: dict, auto: bool = False) -> dict:
             "last_reminder_id": msg_id,
             "last_reminder_error": None,
         }
+        if auto:
+            update["auto_reminder_at"] = now_iso
         await db.orders.update_one(
             {"id": oid},
             {

@@ -42,6 +42,11 @@ const KIND_META = {
     label: "Lembrete de pagamento enviado",
     bg: "#7c3aed",
   },
+  email_reminder_auto: {
+    icon: Mail,
+    label: "Lembrete automático enviado",
+    bg: "#d97706",
+  },
   tickets_downloaded: {
     icon: Download,
     label: "Ingressos baixados",
