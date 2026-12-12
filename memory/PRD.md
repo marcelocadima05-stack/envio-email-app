@@ -282,3 +282,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - E-mail automático traz aviso "Pagamento pendente: sua reserva expira em 20 minutos" (`send_payment_reminder_email(order, auto=True)`).
 - `GET /api/reservations/{token}` não marca mais o pedido como expirado: o link do e-mail continua funcionando enquanto o pedido existir no painel.
 - Em produção o cron sincroniza no deploy; `WEBHOOK_CRON_SECRET` precisa existir no ambiente de produção.
+
+## Reimportação (12/Dez/2026, repo envio-email-app)
+- Recriados backend/.env e frontend/.env (preview b1a5f77b...), node_modules reinstalado, banco reseedado (32 eventos + 8 venues), WEBHOOK_CRON_SECRET gerado (cron auto-reminder).
+- `email_init` executado: EMERGENT_EMAIL_KEY gerenciada da Emergent (temporária). Trocar pela chave Resend própria do usuário via painel (Configuração de E-mail) quando ele tiver.
