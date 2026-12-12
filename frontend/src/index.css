@@ -180,3 +180,9 @@ code {
     .admin-root [data-testid="online-now-counter"] { white-space: nowrap; font-size: 11px; padding: 3px 8px; }
     .admin-root [data-testid="orders-advanced-filters"] span { white-space: nowrap; font-size: 12px !important; }
 }
+
+@media (min-width: 768px) {
+    .admin-root .rt-wrap { overflow-x: visible !important; }
+    .admin-root table.rt td [data-testid^="customer-name-"],
+    .admin-root table.rt td [data-testid^="customer-email-"] { max-width: 165px; overflow: hidden; text-overflow: ellipsis; }
+}

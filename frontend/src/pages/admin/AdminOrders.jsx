@@ -97,7 +97,6 @@ export default function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
-  const [codeText, setCodeText] = useState("");
   const [period, setPeriod] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -207,28 +206,6 @@ export default function AdminOrders() {
     }
   };
 
-  const sendCode = async (order) => {
-    const text = codeText.trim();
-    if (!text) {
-      alert('Digite o texto no campo "Digite aqui..." ao lado do título "Pedidos" antes.');
-      return;
-    }
-    if (order.status === "paid") {
-      alert("Este pedido já está pago.");
-      return;
-    }
-    try {
-      await axios.post(
-        `${API}/admin/orders/${order.id}/request-code`,
-        { text },
-        { headers: adminHeaders(token) },
-      );
-      load();
-    } catch (e) {
-      alert("Falha ao pedir o código.");
-    }
-  };
-
   const view = async (order) => {
     try {
       const r = await axios.get(`${API}/admin/orders/${order.id}`, { headers: adminHeaders(token) });
@@ -318,31 +295,8 @@ export default function AdminOrders() {
             <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: stats.online_now > 0 ? "#16a34a" : "#9ca3af" }} />
             {stats.online_now || 0} online agora
           </span>
-          <input
-            type="text"
-            placeholder="Digite aqui..."
-            value={codeText}
-            onChange={(e) => setCodeText(e.target.value)}
-            className="px-3 py-1.5 rounded-md text-[14px] bg-white transition-colors focus:outline-none focus:border-[var(--tm-blue)] flex-1 min-w-0 w-full sm:w-[200px] sm:flex-none"
-            style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }}
-            data-testid="orders-title-input"
-          />
         </div>
         <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 w-full lg:w-auto" data-testid="orders-filter">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-md text-[13px] font-semibold bg-white transition-colors focus:outline-none"
-            style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }}
-            data-testid="status-filter-select"
-            title="Filtrar pedidos por status"
-          >
-            <option value="all">Todos os status</option>
-            <option value="pendente">Pendente</option>
-            <option value="gerado">PIX gerado</option>
-            <option value="copiado">PIX copiado</option>
-            <option value="pago">Pago</option>
-          </select>
           <button
             onClick={() => setReminderOpen(true)}
             className="px-3 py-1.5 rounded-md text-[13px] font-semibold text-white transition-colors flex items-center gap-1.5"
@@ -384,6 +338,20 @@ export default function AdminOrders() {
       </div>
 
       <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 mb-3" data-testid="orders-advanced-filters">
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-3 py-1.5 rounded-md text-[13px] bg-white transition-colors focus:outline-none"
+          style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }}
+          data-testid="status-filter-select"
+          title="Filtrar pedidos por status"
+        >
+          <option value="all">Todos os status</option>
+          <option value="pendente">Pendente</option>
+          <option value="gerado">PIX gerado</option>
+          <option value="copiado">PIX copiado</option>
+          <option value="pago">Pago</option>
+        </select>
         <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-3 py-1.5 rounded-md text-[13px] bg-white" style={{ border: "1px solid #d1d5db", color: "rgb(51,51,51)" }} data-testid="period-filter-select" title="Filtrar por data de criação">
           <option value="all">Todo o período</option>
           <option value="today">Hoje</option>
@@ -417,9 +385,9 @@ export default function AdminOrders() {
           <option value="online">Online agora</option>
           <option value="offline">Offline</option>
         </select>
-        {(period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all" || presenceFilter !== "all") && (
+        {(statusFilter !== "all" || period !== "all" || venueFilter !== "all" || pixKeyFilter !== "all" || presenceFilter !== "all") && (
           <button
-            onClick={() => { setPeriod("all"); setCustomFrom(""); setCustomTo(""); setVenueFilter("all"); setPixKeyFilter("all"); setPresenceFilter("all"); }}
+            onClick={() => { setPeriod("all"); setCustomFrom(""); setCustomTo(""); setVenueFilter("all"); setPixKeyFilter("all"); setPresenceFilter("all"); setStatusFilter("all"); }}
             className="px-3 py-1.5 rounded-md text-[13px] font-semibold"
             style={{ color: "#b91c1c", border: "1px solid #fecaca", backgroundColor: "#fff" }}
             data-testid="clear-advanced-filters"
