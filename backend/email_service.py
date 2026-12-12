@@ -8,6 +8,7 @@ after an order is created; never blocks the request.
 from __future__ import annotations
 
 import asyncio
+import time
 import html
 import logging
 import os
@@ -76,6 +77,21 @@ def _reply_to() -> Optional[str]:
     return (_cfg.get("reply_to") or "").strip() or os.environ.get("EMAIL_REPLY_TO") or None
 
 
+_RESEND_MIN_INTERVAL = 0.6
+_resend_lock = asyncio.Lock()
+_resend_last = 0.0
+
+
+async def _resend_throttle():
+    # Resend allows ~2 requests/second per account; space sends out to stay under it.
+    global _resend_last
+    async with _resend_lock:
+        wait = _RESEND_MIN_INTERVAL - (time.monotonic() - _resend_last)
+        if wait > 0:
+            await asyncio.sleep(wait)
+        _resend_last = time.monotonic()
+
+
 async def _send_via_resend(
     *, to: str, subject: str, html_body: str, text_body: Optional[str] = None
 ) -> Optional[str]:
@@ -93,7 +109,17 @@ async def _send_via_resend(
         payload["reply_to"] = reply_to
     headers = {"Authorization": f"Bearer {_cfg['resend_api_key'].strip()}"}
     async with httpx.AsyncClient(timeout=httpx.Timeout(15.0, connect=5.0)) as client:
-        response = await client.post("https://api.resend.com/emails", headers=headers, json=payload)
+        response = None
+        for attempt in range(4):
+            await _resend_throttle()
+            response = await client.post("https://api.resend.com/emails", headers=headers, json=payload)
+            if response.status_code != 429:
+                break
+            try:
+                delay = float(response.headers.get("retry-after", 1 + attempt))
+            except ValueError:
+                delay = 1 + attempt
+            await asyncio.sleep(min(max(delay, 1.0), 8))
     if response.status_code >= 400:
         raise RuntimeError(f"Resend send failed: HTTP {response.status_code}: {response.text[:400]}")
     try:
