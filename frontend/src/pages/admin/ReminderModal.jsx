@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { X, Send } from "lucide-react";
 import { useAdminAuth, adminHeaders } from "../../context/AdminAuthContext";
@@ -26,6 +26,39 @@ export default function ReminderModal({ onClose, onDone }) {
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const timer = useRef(null);
+
+  const poll = () => {
+    axios
+      .get(`${API}/admin/orders/remind-all/status`, { headers: adminHeaders(token) })
+      .then((r) => {
+        const d = r.data;
+        if (d.status === "idle") return;
+        setResult(d);
+        if (d.status === "running") {
+          timer.current = setTimeout(poll, 1500);
+        } else if (onDone) {
+          onDone();
+        }
+      })
+      .catch(() => {
+        timer.current = setTimeout(poll, 3000);
+      });
+  };
+
+  useEffect(() => {
+    axios
+      .get(`${API}/admin/orders/remind-all/status`, { headers: adminHeaders(token) })
+      .then((r) => {
+        if (r.data.status === "running") {
+          setResult(r.data);
+          timer.current = setTimeout(poll, 1500);
+        }
+      })
+      .catch(() => {});
+    return () => clearTimeout(timer.current);
+    // eslint-disable-next-line
+  }, [token]);
 
   useEffect(() => {
     axios
@@ -45,7 +78,8 @@ export default function ReminderModal({ onClose, onDone }) {
     try {
       const r = await axios.post(`${API}/admin/orders/remind-all`, { statuses: selected }, { headers: adminHeaders(token) });
       setResult(r.data);
-      if (onDone) onDone();
+      if (r.data.status === "running") timer.current = setTimeout(poll, 1500);
+      else if (onDone) onDone();
     } catch (e) {
       setError("Falha ao enviar: " + (e?.response?.data?.detail || e?.message || "erro"));
     } finally {
@@ -57,13 +91,13 @@ export default function ReminderModal({ onClose, onDone }) {
     <div
       className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto py-10 px-4"
       style={{ backgroundColor: "rgba(0,0,0,0.55)", fontFamily: FONT }}
-      onClick={sending ? undefined : onClose}
+      onClick={onClose}
       data-testid="reminder-modal-backdrop"
     >
       <div className="w-full max-w-[560px] bg-white rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} data-testid="reminder-modal">
         <div className="flex items-center justify-between px-5 py-4 text-white" style={{ backgroundColor: "#7c3aed", borderRadius: "12px 12px 0 0" }}>
           <h2 className="font-bold text-[18px]">Enviar lembrete por e-mail</h2>
-          <button onClick={onClose} disabled={sending} className="hover:bg-white/10 rounded p-1.5" data-testid="reminder-modal-close" aria-label="Fechar">
+          <button onClick={onClose} className="hover:bg-white/10 rounded p-1.5" data-testid="reminder-modal-close" aria-label="Fechar">
             <X size={20} />
           </button>
         </div>
@@ -147,9 +181,27 @@ export default function ReminderModal({ onClose, onDone }) {
 
           {result && (
             <div data-testid="reminder-result">
-              <p className="text-[16px] font-bold mb-1" style={{ color: "#111827" }}>
-                Lembretes enviados: {result.sent} de {result.eligible}
-              </p>
+              {result.status === "running" ? (
+                <div data-testid="reminder-progress">
+                  <p className="text-[16px] font-bold mb-1" style={{ color: "#111827" }}>
+                    Enviando lembretes: {result.done} de {result.total}
+                  </p>
+                  <div className="w-full h-3 rounded-full overflow-hidden my-3" style={{ backgroundColor: "#ede9fe" }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${result.total ? Math.round((result.done / result.total) * 100) : 0}%`, backgroundColor: "#7c3aed" }}
+                      data-testid="reminder-progress-bar"
+                    />
+                  </div>
+                  <p className="text-[12.5px]" style={{ color: "#6b7280" }}>
+                    Os e-mails saem aos poucos, respeitando o limite do provedor. Você pode fechar esta janela: o envio continua em segundo plano.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-[16px] font-bold mb-1" style={{ color: "#111827" }}>
+                  Lembretes enviados: {result.sent} de {result.eligible}
+                </p>
+              )}
               {result.skipped_recent > 0 && (
                 <p className="text-[13px]" style={{ color: "#b45309" }} data-testid="reminder-skipped">
                   {result.skipped_recent} pedido{result.skipped_recent === 1 ? "" : "s"} ignorado{result.skipped_recent === 1 ? "" : "s"}: já receberam lembrete nas últimas {result.cooldown_hours}h.

@@ -2732,10 +2732,34 @@ async def admin_reminder_counts(_: dict = Depends(require_admin)):
     return out
 
 
+_REMIND_JOB: dict = {}
+
+
+async def _run_remind_job(job: dict, eligible: list):
+    try:
+        for o in eligible:
+            r = await _send_reminder_and_record(o)
+            if r.get("ok"):
+                job["sent"] += 1
+            else:
+                job["failed"] += 1
+                if len(job["errors"]) < 10:
+                    job["errors"].append({"order": r.get("id"), "error": r.get("error")})
+            job["done"] += 1
+    except Exception:
+        logger.exception("remind job crashed")
+        job["failed"] += max(0, job["total"] - job["done"])
+    finally:
+        job["status"] = "finished"
+        job["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+
 @api_router.post("/admin/orders/remind-all")
 async def admin_send_reminder_bulk(payload: Optional[RemindAllPayload] = None, _: dict = Depends(require_admin)):
-    """Send reminder e-mails to every order (with e-mail) in the chosen admin
-    statuses (default: only "pendente"). Paid orders get a "your tickets" mail."""
+    """Queue reminder e-mails (background, rate-limited by the e-mail service) for every
+    order (with e-mail) in the chosen admin statuses (default: only "pendente")."""
+    if _REMIND_JOB.get("status") == "running":
+        return {**_REMIND_JOB, "already_running": True}
     requested = payload.statuses if (payload and payload.statuses is not None) else ["pendente"]
     chosen = [k for k in requested if k in REMIND_STATUS_KEYS]
     if not chosen:
@@ -2744,30 +2768,33 @@ async def admin_send_reminder_bulk(payload: Optional[RemindAllPayload] = None, _
     with_email = await db.orders.count_documents(base)
     query = {"$and": [base, _not_recently_reminded()]}
     eligible = await db.orders.find(query, {"_id": 0}).sort("created_at", 1).to_list(5000)
-    sent = 0
-    failed = 0
-    errors: List[dict] = []
-    for chunk_start in range(0, len(eligible), 10):
-        batch = eligible[chunk_start:chunk_start + 10]
-        results = await asyncio.gather(*[_send_reminder_and_record(o) for o in batch])
-        for r in results:
-            if r.get("ok"):
-                sent += 1
-            else:
-                failed += 1
-                errors.append({"order": r.get("id"), "error": r.get("error")})
-    return {
+    job = {
         "ok": True,
+        "id": uuid.uuid4().hex,
+        "status": "running" if eligible else "finished",
         "statuses": chosen,
         "eligible": len(eligible),
+        "total": len(eligible),
+        "done": 0,
         "skipped_recent": with_email - len(eligible),
         "cooldown_hours": REMIND_COOLDOWN_HOURS,
-        "sent": sent,
-        "failed": failed,
-        "errors": errors[:10],
+        "sent": 0,
+        "failed": 0,
+        "errors": [],
+        "started_at": datetime.now(timezone.utc).isoformat(),
     }
+    _REMIND_JOB.clear()
+    _REMIND_JOB.update(job)
+    if eligible:
+        t = asyncio.create_task(_run_remind_job(_REMIND_JOB, eligible))
+        _BG_TASKS.add(t)
+        t.add_done_callback(_BG_TASKS.discard)
+    return dict(_REMIND_JOB)
 
 
+@api_router.get("/admin/orders/remind-all/status")
+async def admin_remind_status(_: dict = Depends(require_admin)):
+    return dict(_REMIND_JOB) if _REMIND_JOB else {"status": "idle"}
 
 
 class VerificationCodePayload(BaseModel):
