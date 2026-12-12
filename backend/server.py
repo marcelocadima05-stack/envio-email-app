@@ -3053,7 +3053,20 @@ async def admin_get_email(_: dict = Depends(require_admin)):
         "from_name": doc.get("from_name", ""),
         "reply_to": doc.get("reply_to", ""),
         "default_from_name": os.environ.get("EMAIL_FROM_NAME") or "Donas Rock Ingressos",
+        "auto_reminder_enabled": doc.get("auto_reminder_enabled", True),
     }
+
+
+class AutoReminderPayload(BaseModel):
+    enabled: bool
+
+
+@api_router.post("/admin/email/auto-reminder")
+async def admin_set_auto_reminder(payload: AutoReminderPayload, _: dict = Depends(require_admin)):
+    await db.settings.update_one(
+        {"_id": "email"}, {"$set": {"auto_reminder_enabled": payload.enabled}}, upsert=True
+    )
+    return {"ok": True, "enabled": payload.enabled}
 
 
 @api_router.post("/admin/email")
@@ -3159,6 +3172,9 @@ async def _auto_reminder_after_delay(order_id: str):
 
 
 async def _run_auto_reminders(order_id: Optional[str] = None) -> dict:
+    cfg = await db.settings.find_one({"_id": "email"}, {"_id": 0, "auto_reminder_enabled": 1}) or {}
+    if not cfg.get("auto_reminder_enabled", True):
+        return {"sent": 0, "failed": 0, "disabled": True}
     now = datetime.now(timezone.utc)
     newest = (now - timedelta(minutes=AUTO_REMINDER_MIN_AGE_MIN)).isoformat()
     oldest = (now - timedelta(hours=AUTO_REMINDER_MAX_AGE_HOURS)).isoformat()

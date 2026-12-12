@@ -22,6 +22,7 @@ export default function EmailSettingsCard() {
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [autoOn, setAutoOn] = useState(true);
 
   useEffect(() => {
     axios
@@ -34,6 +35,7 @@ export default function EmailSettingsCard() {
         setFromName(d.from_name || "");
         setReplyTo(d.reply_to || "");
         setDefaultName(d.default_from_name || "");
+        setAutoOn(d.auto_reminder_enabled !== false);
       })
       .catch(() => {});
   }, [token]);
@@ -71,6 +73,17 @@ export default function EmailSettingsCard() {
 
   const isResend = provider === "resend";
 
+  const toggleAuto = async () => {
+    const next = !autoOn;
+    setAutoOn(next);
+    try {
+      await axios.post(`${API}/admin/email/auto-reminder`, { enabled: next }, { headers: adminHeaders(token) });
+    } catch (e) {
+      setAutoOn(!next);
+      setMsg("Não foi possível alterar o envio automático.");
+    }
+  };
+
   return (
     <div className="bg-white rounded-md shadow-sm p-6 mb-6" data-testid="email-settings-card">
       <div className="flex items-center gap-3 mb-1">
@@ -82,6 +95,25 @@ export default function EmailSettingsCard() {
       <p className="text-[13px] text-gray-600 mb-5">
         Define como os e-mails de reserva, ingressos e lembrete são enviados aos clientes. Você pode trocar a chave quando quiser — vale a partir do próximo envio.
       </p>
+
+      <div className="flex items-center justify-between gap-4 mb-5 p-3 rounded-md" style={{ backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe" }}>
+        <div>
+          <div className="text-[14px] font-bold" style={{ color: "rgb(51,51,51)" }}>Envio automático de lembrete</div>
+          <div className="text-[12px] text-gray-600">Envia 1 lembrete de pagamento 20 min após o pedido, para quem ainda não gerou o PIX.</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={autoOn}
+          onClick={toggleAuto}
+          className="shrink-0 relative rounded-full transition-colors"
+          style={{ width: 52, height: 28, backgroundColor: autoOn ? "#16a34a" : "#9ca3af" }}
+          data-testid="auto-reminder-toggle"
+          title={autoOn ? "Ativado" : "Desativado"}
+        >
+          <span className="absolute top-[3px] rounded-full bg-white transition-all" style={{ width: 22, height: 22, left: autoOn ? 27 : 3 }} />
+        </button>
+      </div>
 
       <div className="mb-4">
         <Label>Provedor de envio</Label>
