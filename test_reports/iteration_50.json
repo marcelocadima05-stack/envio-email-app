@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test of the universal cart bar on The Town Card pages (1280x800). The main bug is FIXED: after adding VIP Inteira on /event/the-town-card/vip (bar shows qty 1, R$ 3.965,00), going back to /event/the-town-card now shows global-cart-bar with the same qty and total. The PISTA COMPRE JÁ link inside the iframe goes to /pista. Adding 1 Inteira there makes the bar show qty 2, R$ 4.905,00 (3965+940). The mini cart lists both 'The Town 2027 — Área VIP' and 'The Town 2027 — Pista'. With an empty cart the bar is hidden on /event/the-town-card. The bar still shows on /event/rio-carnaval. Continuar goes to /checkout. FAILED: the iframe body bottom padding is never applied, on either The Town or Rio Carnaval (paddingBottom stays 0px).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "the-town.html", "issue": "There is no 'dr-cart-bar-visible' message listener in /app/frontend/public/the-town.html, although the review request says one exists at the end of the file. grep finds it only in rio-carnaval.html. Because of this, the iframe body never gets the 78px bottom padding and the fixed bar can cover the very bottom of the iframe footer.", "selector": "[data-testid=thetown-iframe] body", "priority": "MEDIUM"},
+      {"component": "CartBar.jsx postMessage timing (affects Rio Carnaval too)", "issue": "The useEffect with deps [iframeTestId, visible] posts the message right after mount, before the iframe document has loaded, so the message is lost. Verified on /event/rio-carnaval with items in the cart: body paddingBottom is 0px after load. Posting the same message by hand after load sets it to 78px, so the listener works and only the timing is wrong.", "selector": "[data-testid=riocarnaval-iframe]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Add the same listener to the end of /app/frontend/public/the-town.html: window.addEventListener('message', ev => { if (ev.data && ev.data.type === 'dr-cart-bar-visible') document.body.style.paddingBottom = ev.data.visible ? '78px' : ''; });",
+    "Fix the timing in CartBar.jsx: also post the message when the iframe fires its 'load' event (iframe.addEventListener('load', send) inside the effect, with cleanup). Another option is a handshake where the iframe asks the parent for the state on DOMContentLoaded and CartBar replies. Then re-check that paddingBottom is 78px on both /event/the-town-card and /event/rio-carnaval."
+  ],
+  "critical_code_review_comments": [
+    "CartBar isCamarotePage uses startsWith('/event/the-town-card'), but CartContext isBrowsingPage uses startsWith('/event/the-town-card/') with a trailing slash. So the finished-order reset does not run on the main The Town page. This is probably harmless, but it is inconsistent.",
+    "The VIP/Pista pages render duplicate data-testids (inc-the-town-vip-inteira appears twice, probably mobile and desktop layouts). Tests need :visible. Consider giving them unique testids."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "83% (5/6 checks; iframe bottom padding failed)"},
+  "seed_data_creation": "None. Only localStorage in the test browser was used.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use :visible for inc-the-town-*-inteira because the testids are duplicated. Check the padding with frame_locator('[data-testid=thetown-iframe]').locator('body').evaluate(b=>getComputedStyle(b).paddingBottom); expect 78px when the cart has items.",
+  "rca of the issue": "The bar now shows because the-town-card was added to isCamarotePage. The padding fails for two reasons: (1) the-town.html has no listener; (2) the postMessage is sent before the iframe has loaded."
+}

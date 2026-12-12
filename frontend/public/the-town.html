@@ -762,3 +762,10 @@ section[data-widget=grid] .events_grid .grid_element{width:100%!important;max-wi
   });
 })();
 </script>
+<script>
+(function(){
+  function pad(v){document.body.style.paddingBottom=v?'78px':'';}
+  window.addEventListener('message',function(ev){if(ev.data&&ev.data.type==='dr-cart-bar-visible')pad(ev.data.visible);});
+  try{var c=JSON.parse(localStorage.getItem('dr_cart')||'{}');pad((c.items||[]).some(function(i){return i.venueSlug&&i.qty>0;}));}catch(_){}
+})();
+</script>
