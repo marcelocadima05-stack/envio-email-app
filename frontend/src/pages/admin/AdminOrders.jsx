@@ -437,13 +437,13 @@ export default function AdminOrders() {
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
               <th className="px-4 py-3 font-semibold">Cliente</th>
-              <th className="px-4 py-3 font-semibold">Evento / Sessão</th>
+              <th className="px-4 py-3 font-semibold w-[110px]">Evento</th>
               <th className="px-4 py-3 font-semibold">Dispositivo</th>
               <th className="px-4 py-3 font-semibold">Localização</th>
               <th className="px-4 py-3 font-semibold">Qtd</th>
               <th className="px-4 py-3 font-semibold">Total</th>
               <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">Criado em</th>
+              <th className="px-4 py-3 font-semibold min-w-[150px]">Criado em</th>
               <th className="px-4 py-3 font-semibold text-right">Ações</th>
             </tr>
           </thead>
@@ -482,10 +482,9 @@ export default function AdminOrders() {
                     </div>
                   </div>
                 </td>
-                <td data-label="Evento" className="px-4 py-3">
+                <td data-label="Evento" className="px-4 py-3 md:w-[110px]">
                   <div className="font-semibold" style={{ color: "rgb(51,51,51)" }} data-testid={`event-title-${o.order_number}`}>
                     {o.event_title}
-                    {o.venue && <div className="text-[11.5px] text-gray-500 font-normal mt-0.5" data-testid={`order-venue-${o.order_number}`}>{o.venue}</div>}
                   </div>
                 </td>
                 <td data-label="Dispositivo" className="px-4 py-3">
@@ -518,7 +517,7 @@ export default function AdminOrders() {
                 <td data-label="Status" className="px-4 py-3">
                   <OrderStatusBadge order={o} />
                 </td>
-                <td data-label="Criado em" className="px-4 py-3 text-[12px] text-gray-500">
+                <td data-label="Criado em" className="px-4 py-3 text-[12px] text-gray-500 min-w-[150px]">
                   {new Date(o.created_at).toLocaleString("pt-BR")}
                   {lastReminderAt(o) && (
                     <div className="mt-1 text-[11px]" style={{ color: "#7c3aed" }} data-testid={`last-reminder-${o.order_number}`} title="Último lembrete enviado por e-mail">
