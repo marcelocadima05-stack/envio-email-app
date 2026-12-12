@@ -17,14 +17,15 @@ function stableId(key, storage) {
   }
 }
 
-/** Logs only accesses to the event page ("/event/rio-carnaval"); funnel pages are not tracked. */
+/** Logs accesses to the home ("/") and the event pages; funnel pages are not tracked. */
+const TRACKED = ["/", "/event/rio-carnaval", "/event/the-town-card"];
 let lastLogged = null;
 
 export default function VisitTracker() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (pathname !== "/event/rio-carnaval") return;
+    if (!TRACKED.includes(pathname)) return;
     if (window.self !== window.top) return; // skip when embedded in the shell iframe
     if (lastLogged === pathname) return; // guards StrictMode double-effect
     lastLogged = pathname;

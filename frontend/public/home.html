@@ -153,13 +153,13 @@ Copyright (c) 2013 Daniel Eden
  </div>
  </div>
 </div></div>
-</section><script>(function(){var f=document.querySelector('form.search_box');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var q=(document.getElementById('inputSearch').value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(!q)return;var t=null;if(/carnaval|rio|magia|sambodromo|experiencia/.test(q))t='/event/rio-carnaval';if(t){window.top.location.href=t;return;}var m=document.getElementById('dr-search-msg');if(!m){m=document.createElement('p');m.id='dr-search-msg';f.parentNode.appendChild(m);}m.textContent='Nenhum evento encontrado para "'+document.getElementById('inputSearch').value+'".';});})();</script>
+</section><script>(function(){var f=document.querySelector('form.search_box');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var q=(document.getElementById('inputSearch').value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(!q)return;var t=null;if(/town|card|interlagos/.test(q))t='/event/the-town-card';else if(/carnaval|rio|magia|sambodromo|experiencia/.test(q))t='/event/rio-carnaval';if(t){window.top.location.href=t;return;}var m=document.getElementById('dr-search-msg');if(!m){m=document.createElement('p');m.id='dr-search-msg';f.parentNode.appendChild(m);}m.textContent='Nenhum evento encontrado para "'+document.getElementById('inputSearch').value+'".';});})();</script>
 <section class="block home-section-banners full-width" id=dr-home-banner data-widget=slider style=background-image:none>
 <div class=dr-banner-root>
 <div class=dr-banner-track>
-<div class="dr-slide dr-slide-town" data-slide=0 data-testid="home-banner-thetown">
+<a class="dr-slide dr-slide-town" data-slide=0 href="/event/the-town-card" data-event-nav="/event/the-town-card" data-testid="home-banner-thetown" aria-label="The Town Card">
 <picture><source media="(max-width:767px)" srcset="https://customer-assets-cm19k8pv.emergentagent.net/job_projeto-email-2--413vx753/artifacts/31649b3c0398957d_imgi_443_bf16e619-d99d-4cce-a978-8a4d9bb3e92e-tmcardclubprevendaabertasbannerhomemobile640x64027.11abv1.gif"><img src="https://customer-assets-cm19k8pv.emergentagent.net/job_projeto-email-2--413vx753/artifacts/cb7cb64f974e0937_imgi_390_7ef2130f-bb22-4d0f-b65d-143d25fba4fa-tmcardclubprevendaabertasbannerhome1920x72027.11abv4.gif" alt="The Town Card - Venda 15 de dezembro às 12h" loading=eager></picture>
-</div>
+</a>
 <a class="dr-slide dr-slide-rio" data-slide=1 href="/event/rio-carnaval" data-event-nav="/event/rio-carnaval" data-testid="home-banner-riocarnaval" aria-label="Rio Carnaval 2027 - Magia Sem Fim">
 <picture><source media="(max-width:767px)" srcset="/experiences/riocarnaval-mobile-banner.jpg"><img src="https://customer-assets-agu9un31.emergentagent.net/job_bilheteria-facil--17szr6go/artifacts/565876c2e25f3989_imgi_3_2715ed5f-6e36-434b-b29c-c14dbf3a4f6f-banner.gif" alt="Rio Carnaval 2027 - Magia Sem Fim" loading=lazy></picture>
 <span class=dr-hero-shade></span>
@@ -181,7 +181,7 @@ Copyright (c) 2013 Daniel Eden
 .dr-slide img{width:100%;height:100%;object-fit:cover;display:block}
 .dr-slide.dr-slide-active{opacity:1;z-index:1;pointer-events:auto}
 .dr-slide-rio{cursor:pointer}
-.dr-slide-town{cursor:default}
+.dr-slide-town{cursor:pointer}
 .dr-hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 45%)}
 .dr-hero-caption{position:absolute;left:0;right:0;bottom:0;padding:28px 48px 44px;display:flex}
 .dr-slide-cta{display:inline-block;background:#026CDF;color:#fff;font-weight:700;font-size:13px;padding:11px 24px;border-radius:6px;letter-spacing:.5px;text-transform:uppercase;transition:background-color .2s ease}
@@ -216,7 +216,7 @@ Copyright (c) 2013 Daniel Eden
  </div>
 <div role=list class="events_grid list-grid-5 standard">
 <div role=listitem class="grid_element dr-card-town" data-testid="home-card-thetown">
-<a href="javascript:void(0)" onclick="return false">
+<a href="/event/the-town-card" data-event-nav="/event/the-town-card" data-testid="home-card-thetown-link">
 <span class="sr-only">Experiencias</span>
 <div class=image>
 <picture><img src="https://customer-assets-cm19k8pv.emergentagent.net/job_projeto-email-2--413vx753/artifacts/31649b3c0398957d_imgi_443_bf16e619-d99d-4cce-a978-8a4d9bb3e92e-tmcardclubprevendaabertasbannerhomemobile640x64027.11abv1.gif" loading=lazy alt="The Town Card"></picture>

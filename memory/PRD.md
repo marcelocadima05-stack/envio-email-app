@@ -292,3 +292,8 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 - `/event/rio-carnaval` = página do evento (RioCarnaval.jsx). `/riocarnaval`, `/ingressos`, `/compre-agora` redirecionam para ela. Logo do evento volta para `/`.
 - Padrão para novos eventos: `/event/<slug>` + card em Experiências do home.html. Visitas contam só em `/event/rio-carnaval` (legado `/` normalizado). CartBar/CartContext/VisitTracker/server.py ajustados.
 - Testes: testing_agent falhou (erro de infra); verificado por screenshots + curl.
+
+## Rastreamento de acessos: home + 2 eventos (12/Dez/2026)
+- `POST /api/visits` agora aceita 3 páginas: `/` (Página inicial), `/event/rio-carnaval`, `/event/the-town-card` (aliases legados normalizados). Outras rotas são ignoradas. `/api/admin/stats` ganhou `visits_by_page`.
+- VisitTracker.jsx registra as 3 rotas (só janela de topo). Registros antigos de `/` (antes era a página do Rio Carnaval) mantêm o `page_name` gravado na época.
+- Nova página `/event/the-town-card` (the-town.html, em branco/placeholder com banner). Banner e card do The Town na home levam a ela.

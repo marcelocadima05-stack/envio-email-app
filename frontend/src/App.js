@@ -2,6 +2,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import RioCarnaval from "./pages/RioCarnaval";
 import Home from "./pages/Home";
+import TheTown from "./pages/TheTown";
 import IngressoPage from "./pages/IngressoPage";
 import Checkout from "./pages/Checkout";
 import Pagamento from "./pages/Pagamento";
@@ -53,6 +54,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/event/rio-carnaval" element={<RioCarnaval />} />
+              <Route path="/event/the-town-card" element={<TheTown />} />
               <Route path="/riocarnaval" element={<Navigate to="/event/rio-carnaval" replace />} />
 
 

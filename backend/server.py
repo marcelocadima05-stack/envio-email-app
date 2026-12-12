@@ -1889,8 +1889,9 @@ class VisitPayload(BaseModel):
 # Friendly names shown in the admin panel ("Novo acesso página X").
 # Every public page is tracked; this map only prettifies the label.
 VISIT_PAGE_LABELS = {
-    "/": "Rio Carnaval 2027",
+    "/": "Página inicial",
     "/event/rio-carnaval": "Rio Carnaval 2027",
+    "/event/the-town-card": "The Town Card",
     "/riocarnaval": "Rio Carnaval 2027 (início)",
     "/rio-carnaval.html": "Rio Carnaval 2027 (início)",
     "/ingresso/arquibancadas-pares": "Arquibancadas Lado Par",
@@ -1912,7 +1913,17 @@ IGNORED_VISIT_PREFIXES = ("/donaspainel", "/api", "/static", "/assets")
 
 # Only the public home page is tracked. Aliases (paths the home can be reached
 # or embedded by) are normalised to "/"; any other page is ignored.
-HOME_VISIT_ALIASES = ("/event/rio-carnaval", "/", "/index.html", "/riocarnaval", "/rio-carnaval.html")
+VISIT_PATH_CANONICAL = {
+    "/": "/",
+    "/index.html": "/",
+    "/home.html": "/",
+    "/event/rio-carnaval": "/event/rio-carnaval",
+    "/riocarnaval": "/event/rio-carnaval",
+    "/rio-carnaval.html": "/event/rio-carnaval",
+    "/event/the-town-card": "/event/the-town-card",
+    "/the-town.html": "/event/the-town-card",
+}
+HOME_VISIT_ALIASES = tuple(VISIT_PATH_CANONICAL)
 HOME_VISIT_FILTER = {"path": {"$in": list(HOME_VISIT_ALIASES)}}
 
 # Same visitor + same page inside this window counts as one access entry
@@ -1934,7 +1945,7 @@ def _visit_page_name(path: str, fallback: str = "") -> str:
 
 @api_router.post("/visits")
 async def log_visit(payload: VisitPayload, request: Request):
-    """Logs accesses to the public home page only (funnel pages are ignored).
+    """Logs accesses to the home page and the event pages (funnel pages are ignored).
 
     Deduping is time-boxed per visitor+page so returning users are counted
     again instead of being silently dropped forever.
@@ -1943,7 +1954,7 @@ async def log_visit(payload: VisitPayload, request: Request):
     norm = raw_path.split("?")[0].split("#")[0].rstrip("/") or "/"
     if norm not in HOME_VISIT_ALIASES:
         return {"ok": True, "skipped": True}
-    norm = "/event/rio-carnaval"
+    norm = VISIT_PATH_CANONICAL[norm]
     ip = _client_ip(request)
     visitor_id = (payload.visitor_id or "").strip()[:64] or f"ip:{ip}"
     session_id = (payload.session_id or "").strip()[:64] or visitor_id
@@ -2092,6 +2103,16 @@ async def admin_stats(date_from: Optional[str] = None, date_to: Optional[str] = 
         {"$group": {"_id": None, "views": {"$sum": {"$ifNull": ["$views", 1]}}}}
     ]).to_list(1)
     total_pageviews = int(pv_agg[0]["views"]) if pv_agg else 0
+    by_page_agg = await db.visits.aggregate([
+        {"$match": visit_filter},
+        {"$group": {"_id": "$path", "visitors": {"$addToSet": "$visitor_id"}, "views": {"$sum": {"$ifNull": ["$views", 1]}}}},
+    ]).to_list(50)
+    visits_by_page = {}
+    for r in by_page_agg:
+        key = VISIT_PATH_CANONICAL.get(r["_id"], r["_id"])
+        cur = visits_by_page.setdefault(key, {"page_name": _visit_page_name(key), "visitors": 0, "views": 0})
+        cur["visitors"] += len(r["visitors"])
+        cur["views"] += int(r["views"])
 
     # PIX generated (status starts counting value once the user clicks PIX)
     pix_generated_docs = await db.orders.find(
@@ -2122,6 +2143,7 @@ async def admin_stats(date_from: Optional[str] = None, date_to: Optional[str] = 
         "total_orders_value": round(total_orders_value, 2),
         "total_visits": total_visits,
         "total_pageviews": total_pageviews,
+        "visits_by_page": visits_by_page,
         "orders_pending": not_copied,
         "orders_pending_total": pending,
         "orders_expired": expired + await db.orders.count_documents({"status": "expired"}),
