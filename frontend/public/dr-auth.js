@@ -530,7 +530,7 @@
     cover.setAttribute('tabindex', '0');
     cover.setAttribute('data-testid', 'cta-ingressos-banner');
     cover.addEventListener('click', function(){
-      window.top.location.href = '/ingressos';
+      window.top.location.href = '/event/rio-carnaval';
     });
   }
 

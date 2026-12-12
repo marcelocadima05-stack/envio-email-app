@@ -1889,7 +1889,8 @@ class VisitPayload(BaseModel):
 # Friendly names shown in the admin panel ("Novo acesso página X").
 # Every public page is tracked; this map only prettifies the label.
 VISIT_PAGE_LABELS = {
-    "/": "Rio Carnaval 2027 (início)",
+    "/": "Rio Carnaval 2027",
+    "/event/rio-carnaval": "Rio Carnaval 2027",
     "/riocarnaval": "Rio Carnaval 2027 (início)",
     "/rio-carnaval.html": "Rio Carnaval 2027 (início)",
     "/ingresso/arquibancadas-pares": "Arquibancadas Lado Par",
@@ -1911,7 +1912,7 @@ IGNORED_VISIT_PREFIXES = ("/donaspainel", "/api", "/static", "/assets")
 
 # Only the public home page is tracked. Aliases (paths the home can be reached
 # or embedded by) are normalised to "/"; any other page is ignored.
-HOME_VISIT_ALIASES = ("/", "/index.html", "/riocarnaval", "/rio-carnaval.html")
+HOME_VISIT_ALIASES = ("/event/rio-carnaval", "/", "/index.html", "/riocarnaval", "/rio-carnaval.html")
 HOME_VISIT_FILTER = {"path": {"$in": list(HOME_VISIT_ALIASES)}}
 
 # Same visitor + same page inside this window counts as one access entry
@@ -1942,7 +1943,7 @@ async def log_visit(payload: VisitPayload, request: Request):
     norm = raw_path.split("?")[0].split("#")[0].rstrip("/") or "/"
     if norm not in HOME_VISIT_ALIASES:
         return {"ok": True, "skipped": True}
-    norm = "/"
+    norm = "/event/rio-carnaval"
     ip = _client_ip(request)
     visitor_id = (payload.visitor_id or "").strip()[:64] or f"ip:{ip}"
     session_id = (payload.session_id or "").strip()[:64] or visitor_id

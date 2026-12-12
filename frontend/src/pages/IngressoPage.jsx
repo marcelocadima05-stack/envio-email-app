@@ -209,7 +209,7 @@ const PAGES = {
 export default function IngressoPage() {
   const { slug } = useParams();
   const page = PAGES[slug];
-  if (!page) return <Navigate to="/" replace />;
+  if (!page) return <Navigate to="/event/rio-carnaval" replace />;
   return (
     <CamaroteLayout
       key={slug}

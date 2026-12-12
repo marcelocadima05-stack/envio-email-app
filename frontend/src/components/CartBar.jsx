@@ -35,7 +35,7 @@ export default function CartBar() {
   const [expanded, setExpanded] = useState(false);
 
   const isCamarotePage = location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/");
-  const isRioCarnaval = location.pathname === "/";
+  const isRioCarnaval = location.pathname === "/event/rio-carnaval";
   // Only ever show once something has actually been picked — never as an
   // empty placeholder bar.
   const visible =

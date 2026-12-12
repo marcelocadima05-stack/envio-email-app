@@ -1063,7 +1063,7 @@ Estrangeiros e brasileiros que utilizarem cartão de crédito emitido no exterio
     var title = (card.querySelector('.item_title')||{}).textContent || '';
     var slug = slugify(title.trim());
     if (CAMAROTE_ROUTES[slug]) return CAMAROTE_ROUTES[slug];
-    return '/ingressos';
+    return '/event/rio-carnaval';
   }
   function go(href, e){ if(e) e.preventDefault(); try{ (window.top||window).location.href=href; }catch(_){ window.location.href=href; } }
   function hijackLinks(){
@@ -1072,13 +1072,14 @@ Estrangeiros e brasileiros que utilizarem cartão de crédito emitido no exterio
       if (__ic) { var __h = __ic.getAttribute('data-href'); if (__h) { a.setAttribute('href','javascript:void(0)'); a.onclick = function(e){ go(__h, e); }; } return; }
       var href = (a.getAttribute('href')||'').trim();
       var txt = (a.textContent||'').trim().toLowerCase();
+      if (a.classList.contains('navbar-logo')){ a.setAttribute('href','javascript:void(0)'); a.onclick = function(e){ go('/', e); }; return; }
       if (a.closest('.grid_element')){
         var dest = targetFor(a);
         a.setAttribute('href','javascript:void(0)');
         a.onclick = function(e){ go(dest, e); };
       } else if (txt === 'ingressos' || txt === 'comprar' || txt === 'comprar ingressos' || txt === 'comprar ingresso') {
         a.setAttribute('href','javascript:void(0)');
-        a.onclick = function(e){ go('/ingressos', e); };
+        a.onclick = function(e){ go('/event/rio-carnaval', e); };
       } else if (href.indexOf('javascript:') !== 0 && !href.startsWith('#')) {
         a.setAttribute('href','javascript:void(0)');
         a.onclick = function(e){ e.preventDefault(); };
