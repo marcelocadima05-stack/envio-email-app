@@ -34,21 +34,22 @@ export default function CartBar() {
   const location = useLocation();
   const [expanded, setExpanded] = useState(false);
 
-  const isCamarotePage = location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/") || location.pathname.startsWith("/event/the-town-card/");
+  const isCamarotePage = location.pathname.startsWith("/camarote/") || location.pathname.startsWith("/ingresso/") || location.pathname.startsWith("/event/the-town-card");
   const isRioCarnaval = location.pathname === "/event/rio-carnaval";
+  const isTheTownHome = location.pathname === "/event/the-town-card";
   // Only ever show once something has actually been picked — never as an
   // empty placeholder bar.
   const visible =
     (isCamarotePage || isRioCarnaval) && totalQty > 0;
+  const iframeTestId = isRioCarnaval ? "riocarnaval-iframe" : isTheTownHome ? "thetown-iframe" : null;
 
   // The Rio Carnaval page is rendered inside an iframe (rio-carnaval.html) — tell them to make room at the
   // bottom so our fixed bar doesn't cover their last content.
   useEffect(() => {
-    if (!isRioCarnaval) return;
-    const testId = "riocarnaval-iframe";
-    const iframe = document.querySelector(`[data-testid="${testId}"]`);
+    if (!iframeTestId) return;
+    const iframe = document.querySelector(`[data-testid="${iframeTestId}"]`);
     iframe?.contentWindow?.postMessage({ type: "dr-cart-bar-visible", visible }, "*");
-  }, [isRioCarnaval, visible]);
+  }, [iframeTestId, visible]);
 
   // Collapse the mini-cart automatically once it empties out or the bar
   // itself stops being shown (e.g. navigating to a funnel page).
