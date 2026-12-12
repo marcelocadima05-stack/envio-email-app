@@ -1578,7 +1578,7 @@ async def get_reservation_by_token(token: str):
     doc = await db.orders.find_one({"reservation_token": token}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Reserva não encontrada")
-    return _apply_expiry(doc)
+    return doc
 
 
 @api_router.post("/reservations/{token}/tickets-downloaded")
@@ -2567,14 +2567,14 @@ def _is_pending_reminder_target(doc: dict) -> bool:
     return True
 
 
-async def _send_reminder_and_record(order: dict) -> dict:
+async def _send_reminder_and_record(order: dict, auto: bool = False) -> dict:
     """Sends a reminder email and records the outcome on the order document.
     Returns a small result dict with ok/email/error fields."""
     oid = order.get("id")
     email = (order.get("customer_email") or "").strip()
     now_iso = datetime.now(timezone.utc).isoformat()
     try:
-        msg_id = await _send_payment_reminder_email(order)
+        msg_id = await _send_payment_reminder_email(order, auto=auto)
         update = {
             "last_reminder_at": now_iso,
             "last_reminder_ok_at": now_iso,
@@ -3130,6 +3130,53 @@ async def admin_set_home(payload: HomePayload, _: dict = Depends(require_admin))
     return {"ok": True}
 
 
+# ---------- Automatic payment reminder (platform cron) ----------
+AUTO_REMINDER_MIN_AGE_MIN = 20
+AUTO_REMINDER_MAX_AGE_HOURS = 2
+
+
+async def _run_auto_reminders() -> dict:
+    now = datetime.now(timezone.utc)
+    newest = (now - timedelta(minutes=AUTO_REMINDER_MIN_AGE_MIN)).isoformat()
+    oldest = (now - timedelta(hours=AUTO_REMINDER_MAX_AGE_HOURS)).isoformat()
+    query = {"$and": [
+        {"status": "pending", "payment_stage": {"$nin": ["pix_generated", "pix_copied"]}},
+        _HAS_EMAIL,
+        {"created_at": {"$lte": newest, "$gte": oldest}},
+        {"auto_reminder_sent_at": {"$exists": False}},
+        _not_recently_reminded(),
+    ]}
+    sent = failed = 0
+    async for o in db.orders.find(query, {"_id": 0}):
+        claim = await db.orders.update_one(
+            {"id": o["id"], "auto_reminder_sent_at": {"$exists": False}},
+            {"$set": {"auto_reminder_sent_at": now.isoformat()}},
+        )
+        if claim.modified_count != 1:
+            continue
+        res = await _send_reminder_and_record(o, auto=True)
+        if res.get("ok"):
+            sent += 1
+        else:
+            failed += 1
+            await db.orders.update_one({"id": o["id"]}, {"$unset": {"auto_reminder_sent_at": ""}})
+    logger.info("Auto reminders: sent=%s failed=%s", sent, failed)
+    return {"sent": sent, "failed": failed}
+
+
+@api_router.post("/cron/auto-reminder")
+async def cron_auto_reminder(request: Request):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    import hmac
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    auth = request.headers.get("authorization", "")
+    token = auth[7:] if auth.lower().startswith("bearer ") else ""
+    if not secret or not hmac.compare_digest(token.encode(), secret.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    asyncio.create_task(_run_auto_reminders())
+    return {"accepted": True}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -3212,3 +3259,4 @@ async def on_startup():
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+

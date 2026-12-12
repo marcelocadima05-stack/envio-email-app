@@ -381,7 +381,7 @@ async def send_reservation_email(order: Dict[str, Any]) -> Optional[str]:
     return await _send_via_emergent(to=customer_email, subject=subject, html_body=html_body, text_body=text_body)
 
 
-def _build_reminder_html(order: Dict[str, Any], payment_url: str) -> str:
+def _build_reminder_html(order: Dict[str, Any], payment_url: str, auto: bool = False) -> str:
     customer_name = html.escape((order.get("customer_name") or "Cliente").strip())
     event_title = html.escape((order.get("event_title") or "").strip())
     event_subtitle = html.escape((order.get("event_subtitle") or "").strip())
@@ -424,6 +424,17 @@ def _build_reminder_html(order: Dict[str, Any], payment_url: str) -> str:
             f'<td style="padding:6px 0;color:#4b5a7a;font-size:13px;text-align:right;">R$ {service_fee}</td></tr>'
         )
 
+    auto_notice = ""
+    if auto:
+        auto_notice = (
+            '<tr><td style="padding:12px 32px 0;">'
+            '<div style="background:#fff7e0;border:1px solid #f5d98a;border-radius:8px;padding:12px 14px;'
+            'font-size:14px;color:#7a5a00;line-height:1.5;">'
+            '<strong>&#9888; Pagamento pendente:</strong> sua reserva expira em <strong>20 minutos</strong>. '
+            'Finalize agora para n&atilde;o perder seus ingressos.'
+            '</div></td></tr>'
+        )
+
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><title>Lembrete de pagamento</title></head>
@@ -442,7 +453,7 @@ Notamos que sua reserva <strong style="color:#1f2a44;">#{order_number}</strong> 
 Para garantir seus ingressos, finalize o pagamento o quanto antes &mdash; vagas s&atilde;o limitadas.
 </p>
 </td></tr>
-
+{auto_notice}
 <tr><td style="padding:14px 32px 0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #026CDF;">
 <tr><td style="padding:14px 0 10px;">
@@ -488,10 +499,11 @@ Caso j&aacute; tenha efetuado o pagamento, por favor desconsidere este e-mail. E
 </html>"""
 
 
-def _build_reminder_text(order: Dict[str, Any], payment_url: str) -> str:
+def _build_reminder_text(order: Dict[str, Any], payment_url: str, auto: bool = False) -> str:
     name = (order.get("customer_name") or "Cliente").strip()
+    warn = "ATENÇÃO: seu pagamento está pendente e a reserva expira em 20 minutos.\n\n" if auto else ""
     return (
-        f"Olá, {name}!\n\n"
+        f"Olá, {name}!\n\n{warn}"
         f"Sua reserva #{order.get('order_number','')} ({order.get('event_title','')}) "
         f"ainda está com pagamento pendente.\n"
         f"Total: R$ {_money(order.get('total'))}.\n\n"
@@ -525,7 +537,7 @@ def _build_paid_reminder_html(order: Dict[str, Any], tickets_url: str) -> str:
 </table></td></tr></table></body></html>"""
 
 
-async def send_payment_reminder_email(order: Dict[str, Any]) -> Optional[str]:
+async def send_payment_reminder_email(order: Dict[str, Any], auto: bool = False) -> Optional[str]:
     """
     Sends the payment-reminder email for a pending order. Returns the Resend
     message id on success, or None if the email was skipped (no address).
@@ -552,9 +564,12 @@ async def send_payment_reminder_email(order: Dict[str, Any]) -> Optional[str]:
         return await _send_via_emergent(to=customer_email, subject=subject, html_body=html_body, text_body=text_body)
 
     payment_url = _build_payment_url(token)
-    subject = f"Lembrete: finalize o pagamento do pedido #{order.get('order_number','')}"
-    html_body = _build_reminder_html(order, payment_url)
-    text_body = _build_reminder_text(order, payment_url)
+    if auto:
+        subject = f"Pagamento pendente: sua reserva #{order.get('order_number','')} expira em 20 minutos"
+    else:
+        subject = f"Lembrete: finalize o pagamento do pedido #{order.get('order_number','')}"
+    html_body = _build_reminder_html(order, payment_url, auto=auto)
+    text_body = _build_reminder_text(order, payment_url, auto=auto)
 
     return await _send_via_emergent(to=customer_email, subject=subject, html_body=html_body, text_body=text_body)
 

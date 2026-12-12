@@ -1,0 +1,8 @@
+crons:
+  - name: auto-reminder
+    description: "Envia 1 lembrete automatico de pagamento pendente para pedidos com 20+ min sem gerar PIX"
+    cron: "*/15 * * * *"
+    endpoint: "{{BASE_URL}}/api/cron/auto-reminder"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true

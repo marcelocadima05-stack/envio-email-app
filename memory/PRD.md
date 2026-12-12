@@ -275,3 +275,10 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 ## Reimportação (12/Dez/2026)
 - Recriados backend/.env e frontend/.env (preview c140fc86...), pip + yarn reinstalados, banco reseedado (32 eventos + 8 venues), test_credentials.md recriado.
 - E-mail: EMERGENT_EMAIL_KEY provisória cadastrada (via integration_expert); envio de teste ao proxy retornou id (OK). Pendência: usuário cadastrará a própria chave Resend (painel → Configurações → Configuração de E-mail) ao final.
+
+## Lembrete automático de pagamento (12/Dez/2026)
+- Cron da plataforma (`.emergent/crons.yml`, a cada 15 min) chama `POST /api/cron/auto-reminder` (Bearer `WEBHOOK_CRON_SECRET`, em backend/.env). Responde 2xx na hora e processa em background.
+- Elegíveis: pedido `pending`, sem PIX gerado/copiado, com e-mail, criado entre 20 min e 2 h atrás, sem `auto_reminder_sent_at` (envia uma única vez) e sem lembrete OK nas últimas 2 h. O envio grava `last_reminder_ok_at`, então o botão manual "Enviar Lembrete" respeita as 2 h de intervalo.
+- E-mail automático traz aviso "Pagamento pendente: sua reserva expira em 20 minutos" (`send_payment_reminder_email(order, auto=True)`).
+- `GET /api/reservations/{token}` não marca mais o pedido como expirado: o link do e-mail continua funcionando enquanto o pedido existir no painel.
+- Em produção o cron sincroniza no deploy; `WEBHOOK_CRON_SECRET` precisa existir no ambiente de produção.
