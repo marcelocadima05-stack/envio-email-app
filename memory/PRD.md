@@ -308,3 +308,7 @@ Trazer o projeto do GitHub (`marcelocadima05-stack/donas-rock`) e manter o funil
 
 ## Painel > Eventos (12/Dez/2026)
 - `/donaspainel/eventos` virou "Meus eventos": cards (Rio Carnaval, The Town Card) com status, título, data, local, rota, ingressos vendidos/recebido (pedidos pagos), visitas únicas e pedidos; abas Todos/Publicados/Rascunhos; Só botão "Ver página" (Editar removido a pedido; endpoint PATCH segue disponível). Backend: `GET/PATCH /api/admin/site-events` (coleção `site_events`, seed automático). Pedido → evento: `event_slug/event_title` contendo "the town" ⇒ The Town, senão Rio Carnaval. Status Rascunho é só rótulo (ainda não esconde o evento na home).
+
+## Reimportação (12/Dez/2026)
+- Projeto reimportado de `marcelocadima05-stack/envio-email-app`. Recriados backend/.env e frontend/.env (APP_PUBLIC_URL/REACT_APP_BACKEND_URL = preview 906fab43...), WEBHOOK_CRON_SECRET adicionado, EMERGENT_EMAIL_KEY via integration_expert (temporária). pip + yarn reinstalados; banco reseedado (32 eventos + 8 venues). Backend/frontend RUNNING; login painel, /api/events e envio de e-mail validados.
+- Pendência: usuário adicionará a chave Resend própria (tela Configuração de E-mail no painel admin).

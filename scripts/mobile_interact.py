@@ -1,7 +1,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 
-BASE = "https://projeto-email-2--413vx753.preview.emergentagent.com"
+BASE = "https://ticket-flow-206--1p03h2v1.preview.emergentagent.com"
 IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1"
 AND_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
 DEV = {"ios375": ({"width": 375, "height": 667}, IOS_UA), "android360": ({"width": 360, "height": 740}, AND_UA)}

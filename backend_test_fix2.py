@@ -1,5 +1,5 @@
 import requests, uuid, time
-BASE="https://projeto-email-2--413vx753.preview.emergentagent.com/api"
+BASE="https://ticket-flow-206--1p03h2v1.preview.emergentagent.com/api"
 tok=requests.post(BASE+"/admin/login",json={"username":"donas","password":"Seinao10@@"}).json()["token"]
 A={"Authorization":"Bearer "+tok}
 def body(i):
