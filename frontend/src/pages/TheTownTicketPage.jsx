@@ -8,9 +8,9 @@ export default function TheTownTicketPage({ slug, sector, inteira, meia, mercado
   const dates = [
     {
       id: dateId,
-      label: `The Town Card | ${sector}`,
-      subtitle: "Válido para um dia de festival, sem data pré-definida",
-      sector: "Lugar livre",
+      label: "04, 05, 06, 11 e 12 de Setembro de 2027",
+      subtitle: `The Town Card | ${sector} · válido para um dia de festival`,
+      sector: `${sector} · Lugar livre`,
       tickets: [
         { id: `${slug}-inteira`, label: "Inteira", price: inteira },
         { id: `${slug}-meia`, label: "Meia-Entrada", price: meia },
