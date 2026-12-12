@@ -1,0 +1,27 @@
+{
+  "summary": "Verified the reminder-email 'Pagar agora' fix on /pagamento-cartao?token=5504a924eb8b4bac8850031804aa41f3 (order #25833978) at 1400px desktop with a fresh browser context. Summary now shows 11 separate lines under 3 day headings (07/02 Domingo x3, 09/02 Terça x2, 13/02 Sábado x6) with the correct prices (125,125,250 / 250,250 / 250,125,125,1835,6330,4000). Ingresso Seguro shows R$ 273,30, 'Ingresso Digital no Aplicativo (mais seguro)' shows Grátis, the item count is 11 and the total is R$ 13.938,30. The PIX badge is hidden, there is no 'Desconto PIX' row, and the countdown showed 19:55. GET /api/reservations/{token} returns status pending with 11 items, total 13938.3. Regression with no token: a rio-carnaval cart (100 x 2) gets 10% off (R$ 180,00), a camarote-frisas cart gets no discount (R$ 200,00), and a mixed cart only discounts the non-camarote part. Checked the no-items fallback by reading the code: it still builds one aggregated item. I did not click Pix or anything else that changes the order.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Pix badge and discount row (mixed cart, existing problem, not part of this fix)", "issue": "When the cart mixes a camarote item with a non-camarote item, the badge says '10% OFF nos camarotes pagando com PIX' and the row says 'Desconto PIX (10%) · somente camarotes'. But the discount is applied only to the NON-camarote items (camarote items are excluded), so the label says the opposite of what happens.", "selector": "[data-testid='pix-discount-badge'], [data-testid='pc-pix-discount']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the mixed-cart PIX label text in pagamento-cartao.html lines 530 and 535 ('nos camarotes' / 'somente camarotes' is inverted; the discount applies to non-camarote items).",
+    "Optional: in the hydrateFromToken fallback (order without items), venueSlug = order.event_slug, so an old Sandy/camarote order without items would wrongly get the 10% PIX discount. Consider applying slugFor to the order's sector_name.",
+    "Optional: slugFor overrides any stored it.venueSlug. Prefer it.venueSlug || slugFor(it) || event_slug."
+  ],
+  "critical_code_review_comments": [
+    "hydrateFromToken items branch ignores the existing it.venueSlug (it is null in this order, so this has no effect today).",
+    "Opening the token page sends POST /api/orders/{id}/heartbeat for the real order (online-status signal). This is expected app behaviour, but note that the test updated the order's last-seen activity; nothing else was changed."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100% for the requested checks"},
+  "seed_data_creation": "None. The regression carts existed only in browser localStorage, with TEST_ labels.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Order #25833978 (token 5504a924...) is a real user order: open it read-only only. Regression carts can be injected through localStorage dr_cart on /pagamento-cartao (the iframe shares the same origin)."
+}

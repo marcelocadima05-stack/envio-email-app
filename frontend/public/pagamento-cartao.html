@@ -617,7 +617,7 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
           items: order.items.map(function(it){
             var c = Object.assign({}, it);
             c.eventTitle = order.event_title || '';
-            c.venueSlug = slugFor(it) || (order.event_slug || '');
+            c.venueSlug = it.venueSlug || slugFor(it) || (order.event_slug || '');
             return c;
           }),
           event_meta: {
@@ -635,7 +635,7 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
             fee: order.qty > 0 ? ((order.service_fee || 0) / order.qty) : (order.service_fee || 0),
             qty: order.qty || 1,
             eventTitle: order.event_title || '',
-            venueSlug: order.event_slug || ''
+            venueSlug: slugFor({venue: order.venue, sector: order.sector_name}) || order.event_slug || ''
           }],
           event_meta: {
             slug: order.event_slug, title: order.event_title,
