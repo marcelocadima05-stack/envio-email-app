@@ -506,7 +506,7 @@ export default function AdminOrders() {
                   {new Date(o.created_at).toLocaleString("pt-BR")}
                   {lastReminderAt(o) && (
                     <div className="mt-1 text-[11px]" style={{ color: "#7c3aed" }} data-testid={`last-reminder-${o.order_number}`} title="Último lembrete enviado por e-mail">
-                      Lembrete: {new Date(lastReminderAt(o)).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                      Lembrete: {new Date(lastReminderAt(o)).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                       {o.reminders_sent > 1 ? ` (${o.reminders_sent}x)` : ""}
                     </div>
                   )}

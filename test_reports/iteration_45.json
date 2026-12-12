@@ -1,0 +1,36 @@
+{
+  "summary": "Tested the 2h reminder cooldown on the backend and in the UI. Backend: 9/9 pytest pass (tests/test_reminder_cooldown.py). Counts return cooldown_hours 2; pendente total 10, with_email 10, to_send 0, recent 10. Both endpoints return 401 without auth. remind-all returns 400 for [], ['invalid'] and ['foo','bar']. remind-all {statuses:['pendente']} with nothing eligible returns 200 with eligible 0, sent 0, failed 0, skipped_recent 10; the extra to/html/subject fields were ignored. I ran the real _not_recently_reminded() filter (taken from server.py with ast) against a scratch Mongo DB that I dropped afterwards. It gives the right result for 10 cases: never reminded, recent ok, old ok, legacy recent, legacy recent with null error, legacy old, failed only (error set, recent last_reminder_at), failed with no timestamp, recent ok followed by a failure, old ok followed by a failure. Orders whose only attempt failed are not counted as recent. UI: the Pendente row shows '0 a enviar', '10 no total · 10 com e-mail' and '10 recebeu há menos de 2h'. Only Pendente is checked by default. The counter reads '0 destinatários selecionados · 10 ignorados (lembrete recente)' and Enviar is disabled. All 10 seed rows show 'Lembrete: 11/12, 23:15' (2 of them '(2x)'), and the details modal shows 'Último lembrete 11/12/2026, 20:15:49 (2 envios)'. Controlled send: I created TEST order 98962052 (delivered+cooldown@resend.dev, pending, no PIX stage, not expired). The modal then showed Pendente '1 a enviar' and 10 recent, with counter '1 destinatário selecionado · 10 ignorados'. Enviar sent only {statuses:['pendente']}. The API returned eligible 1, sent 1, failed 0, skipped_recent 10, with no 429. The result panel showed 'Lembretes enviados: 1 de 1' and '10 pedidos ignorados: já receberam lembrete nas últimas 2h.' The order now has last_reminder_ok_at set, a last_reminder_id (email id), reminders_sent 1 and no error. The table row shows 'Lembrete: 12/12, 00:10' and the details modal shows 'Último lembrete'. Reopening the modal shows 0 a enviar and 11 recent, with Enviar disabled. Afterwards I deleted the test order (GET now returns 404) and counts are back to pendente 0/10. Gerado and Pago were never selected and the 10 seed orders were only viewed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/orders/remind-all", "issue": "Nothing stops two runs at once: the cooldown is only checked at query time and the result is written after the provider call. Two clicks or two admins at the same moment can both send to the same orders. Suggestion: claim each order atomically first (find_one_and_update setting reminder_sending_at / last_reminder_ok_at with the cooldown filter) before sending."},
+      {"endpoint": "POST /api/admin/orders/{id}/remind", "issue": "The single-order reminder ignores the 2h cooldown. This may be intended for a manual action, but the UI should at least warn when the order was reminded recently."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Pedidos table vs Order details modal", "issues": ["The two show the same reminder in different time zones. The table's 'Lembrete:' (like 'Criado em') uses toLocaleString with the browser's zone, while OrderDetailsModal uses America/Sao_Paulo. With a UTC browser the same reminder appears as 23:15 in the table and 20:15 in the modal. Use timeZone 'America/Sao_Paulo' in both."]},
+      {"screen": "ReminderModal", "issues": ["Wrong plural: '10 recebeu há menos de 2h'. It should be 'receberam' when recent > 1; the counter and the result panel already handle the plural."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_reminder_cooldown.py", "/app/test_reports/pytest/pytest_cooldown.xml"],
+  "action_items": [
+    "(minor) Fix the plural: 'N receberam há menos de 2h' when N > 1",
+    "(minor) Use the same time zone (America/Sao_Paulo) for the 'Lembrete:' line in the table and 'Último lembrete' in the details modal",
+    "(optional) Make the remind-all claim atomic so two runs at once cannot double-send; consider applying or warning about the cooldown on the single-order remind"
+  ],
+  "critical_code_review_comments": [
+    "_not_recently_reminded() and the counts/remind-all logic are correct. recent = with_email - to_send, and skipped_recent uses the same base query, so the UI and the API agree.",
+    "_send_reminder_and_record on failure writes only last_reminder_error and leaves last_reminder_ok_at alone, so a failed retry does not reset an earlier successful cooldown. This is correct.",
+    "server.py is about 3215 lines (over the 700-line guideline); consider splitting the reminders/admin routes into modules."
+  ],
+  "updated_files": ["/app/backend/tests/test_reminder_cooldown.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created one TEST order (98962052, id 129dafa7-8b26-4649-976a-8760e8182de0, delivered+cooldown@resend.dev) and sent it one reminder. It has been deleted (GET returns 404). The scratch Mongo DB TEST_cooldown_* used by the unit test is dropped inside the test.",
+  "test_credentials": "donas / Seinao10@@ (from /app/memory/test_credentials.md)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The 10 seed pending orders have a legacy last_reminder_at of 2026-12-11T23:15:49Z and no last_reminder_ok_at, so their cooldown ends around 01:15 UTC on 12/12. After that, test_counts_pendente_all_recent will fail and test_remind_all_pendente_skips_recent will skip, both by design; do NOT send then, because pendente includes real gmail addresses. Gerado (1 with email) and Pago (1) hold real addresses: never select them."
+}

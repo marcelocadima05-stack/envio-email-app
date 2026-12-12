@@ -108,7 +108,7 @@ export default function ReminderModal({ onClose, onDone }) {
                             </span>
                             {c.recent > 0 && (
                               <span className="block" style={{ color: "#b45309" }} data-testid={`reminder-recent-${o.key}`}>
-                                {c.recent} recebeu há menos de {hours}h
+                                {c.recent} {c.recent === 1 ? "recebeu" : "receberam"} há menos de {hours}h
                               </span>
                             )}
                           </>
