@@ -1,0 +1,35 @@
+{
+  "summary": "Tested per-event stats on the Eventos page. Backend: 5 of 5 pytest tests pass. GET /api/admin/site-events needs auth, returns all 11 stat keys for rio-carnaval and the-town-card with no _id, and the values match a recount of /api/admin/orders. Per-event sums for orders, orders_total, paid, paid_total, pix_generated(_total) and pix_copied(_total) equal the global /api/admin/stats (2 orders, R$10.608,00, 1 paid R$4.375,80, all on the-town-card). POST /api/visits to /event/the-town-card with a fresh visitor id raised only the Town visits (+1); the test visit was then deleted by its visitor_id. Frontend: all 6 metric values and subtitles on both cards match the API at 1280 and 390. The Todos/Publicados/Rascunhos tabs work (2/2/0, empty state shows). Ver página opens /event/the-town-card in a new tab. No horizontal page overflow. One UI defect at 1280: a long currency value is cut off.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/site-events", "issue": "The per-event Acessos (4 + 7 = 11) cannot add up to the global Acessos (24). The global count also includes home-page '/' visitors (18), and a visitor who opens both event pages is counted in both cards. This may be fine by design, but the user may expect the cards to add up to the Pedidos card."},
+      {"endpoint": "/api/admin/site-events", "issue": "Per-event visits use distinct('visitor_id') without dropping empty ids, while admin_stats drops them. Small inconsistency."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminEvents Metric (Total de pedidos)", "issue": "At 1280x800 (2-column grid inside max-w-[1100px], about 134px per metric box) the value 'R$ 10.608,00' shows as 'R$ 10.608,...' because of the 'truncate' class at 18px font. The actual number is hidden. Fix: drop truncate and use break-words, or make the font smaller/responsive (e.g. text-[15px] lg:text-[18px]), or use 1 metric column per card at md-xl widths. It looks fine at 390.", "selector": "[data-testid='event-orders-the-town-card']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Eventos page", "issues": ["The load() axios call has no .catch and no error state. If the API fails, the page silently shows 'Nenhum evento' and an unhandled promise rejection.", "The Town card image is a lazy-loaded GIF and shows as a dark empty box for a moment on first paint at desktop size (it loads correctly)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_site_events_stats.py", "/app/test_reports/pytest/pytest_site_events.xml"],
+  "action_items": [
+    "Stop the currency values in the AdminEvents metric boxes from being cut off at desktop widths (e.g. R$ 10.608,00 at 1280px)",
+    "Optional: add error handling to the AdminEvents load()",
+    "Optional: decide whether to explain (e.g. a tooltip) that per-event Acessos exclude home-page visits and won't add up to the global Acessos"
+  ],
+  "critical_code_review_comments": [
+    "admin_site_events loops over every order in Python on each request. Fine at the current volume, but an aggregation would scale better.",
+    "Order-to-event mapping is a string heuristic (_order_event_slug): any order that isn't 'the town' is put under rio-carnaval. A third event would be counted wrongly."
+  ],
+  "updated_files": ["/app/backend/tests/test_site_events_stats.py"],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "seed_data_creation": "Created one visit doc (visitor_id TEST_a860bbeb21ff) and deleted it afterwards by that id. No pre-existing data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use tests/test_site_events_stats.py for regression. It creates one TEST_ visit per run and does not delete it automatically; delete it by visitor_id. The DB has 2 orders (both the-town-card)."
+}

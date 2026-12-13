@@ -16,7 +16,7 @@ function Metric({ label, value, sub, color, testId }) {
   return (
     <div className="rounded-lg bg-[#f7f8fb] px-3 py-2.5 min-w-0" style={{ borderBottom: `3px solid ${color}` }}>
       <div className="text-[10.5px] font-semibold tracking-wider uppercase text-gray-500">{label}</div>
-      <div className="font-extrabold text-[18px] text-[#0b1a33] truncate mt-0.5" data-testid={testId}>{value}</div>
+      <div className="font-extrabold text-[clamp(14px,1.3vw,18px)] text-[#0b1a33] whitespace-nowrap mt-0.5" data-testid={testId}>{value}</div>
       <div className="text-[12px] text-gray-500 truncate" data-testid={testId ? `${testId}-sub` : undefined}>{sub}</div>
     </div>
   );
@@ -115,7 +115,7 @@ export default function AdminEvents() {
       ) : shown.length === 0 ? (
         <p className="text-gray-400 mt-8" data-testid="events-empty">Nenhum evento nesta aba.</p>
       ) : (
-        <div className="grid gap-6 mt-8 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 max-w-[1100px]" data-testid="events-grid">
+        <div className="grid gap-6 mt-8 grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 max-w-[1100px]" data-testid="events-grid">
           {shown.map((ev) => <EventCard key={ev.slug} ev={ev} />)}
         </div>
       )}
