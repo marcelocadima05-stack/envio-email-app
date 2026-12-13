@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only check of the /pix (iframe pix.html) 'Detalhes do pedido' event-name grouping fix. I seeded localStorage on the site origin (dr_cart, dr_insurance={selected:true,value:85.8}, plus a fake dr_order_backend_id/dr_order_id/dr_guest_id so no real order was created). I tested Cases A, B and C at 1280x800 and 390x800. All pass: event names are rendered with data-testid=pix-event-name, weight 800, uppercase, color #262626, 15px. Each one sits above its own date h5 and ticket lines, with tickets grouped under the right event. Totals are correct: A R$ 4.375,80 (no PIX discount, Town only); B R$ 5.275,80 (10% discount only on the Rio R$1000 item = -R$100); C R$ 985,80. There is no horizontal overflow and no page JS errors. The QR code, 'Copie o código PIX', the countdown timer and 'Detalhes do pagamento' still render. One small difference from the spec: the Rio fallback name shows as 'RIO CARNAVAL 2027 — MAGIA SEM FIM', not 'Rio Carnaval 2027'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "pix.html #dr-items-list event name (Rio fallback)", "issue": "pix.html writes 'Rio Carnaval 2027'. Then dr-auth.js overrideEventHeader() runs its TreeWalker catch-all (rrPattern /^\\s*Rio Carnaval 2027.../, ~line 680-695) and rewrites that text node to 'Rio Carnaval 2027 — Magia Sem Fim'. So Cases B and C show 'RIO CARNAVAL 2027 — MAGIA SEM FIM'. This is fine if intended (it matches the funnel branding), but it is not the requested 'Rio Carnaval 2027'. Not a blocker.", "selector": "[data-testid=pix-event-name]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: if the event name should be exactly 'Rio Carnaval 2027', exclude .dr-event-name nodes from the TreeWalker in dr-auth.js overrideEventHeader(), or use the full 'Rio Carnaval 2027 — Magia Sem Fim' on purpose for consistency."
+  ],
+  "critical_code_review_comments": [
+    "Grouping key is eventTitle. Two different events without eventTitle (e.g. future non-Rio events missing the field) would be merged under the Rio fallback. Make sure every non-Rio cart item sets eventTitle.",
+    "escapeHTML does not escape quotes. That is fine here because the value is only used in text content."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% (6/6 case/viewport combos pass; 1 low-priority naming note)"},
+  "seed_data_creation": "None in the DB. Only localStorage was seeded in the test browser, with fake dr_order_backend_id 'TEST_fake_order_id' so no order was created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To test /pix without creating orders, seed localStorage on the origin: dr_cart {items,savedAt}, dr_insurance, dr_order_backend_id (a fake value), dr_order_id, dr_guest_id. Then go to /pix and read frame '*pix.html*' #dr-items-list. dr-auth.js rewrites any text node matching 'Rio Carnaval 2027...' to 'Rio Carnaval 2027 — Magia Sem Fim'."
+}
