@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { LayoutDashboard, Receipt, Ticket, Users, Megaphone, LogOut, PanelLeftClose, PanelLeftOpen, Menu, X } from "lucide-react";
+import { Bell, LayoutDashboard, Receipt, Ticket, Users, Megaphone, LogOut, PanelLeftClose, PanelLeftOpen, Menu, X } from "lucide-react";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 
 const FONT = '"Averta","Mulish","Helvetica Neue",Helvetica,Arial,sans-serif';
@@ -10,6 +10,7 @@ const items = [
   { to: "/donaspainel/pedidos", label: "Pedidos", icon: Receipt },
   { to: "/donaspainel/eventos", label: "Eventos", icon: Ticket },
   { to: "/donaspainel/usuarios", label: "Usuários", icon: Users },
+  { to: "/donaspainel/lembretes", label: "Lembretes", icon: Bell },
   { to: "/donaspainel/config", label: "Configurações", icon: Megaphone },
 ];
 

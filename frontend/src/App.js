@@ -42,6 +42,7 @@ import AdminOrders from "./pages/admin/AdminOrders";
 import AdminEvents from "./pages/admin/AdminEvents";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminReminders from "./pages/admin/AdminReminders";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 
@@ -103,6 +104,7 @@ function App() {
                 <Route path="/donaspainel/pedidos" element={<AdminOrders />} />
                 <Route path="/donaspainel/eventos" element={<AdminEvents />} />
                 <Route path="/donaspainel/usuarios" element={<AdminUsers />} />
+                <Route path="/donaspainel/lembretes" element={<AdminReminders />} />
                 <Route path="/donaspainel/config" element={<AdminSettings />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

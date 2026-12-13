@@ -3356,6 +3356,100 @@ async def cron_auto_reminder(request: Request):
     return {"accepted": True}
 
 
+# ---------- Lembretes pessoais (Telegram) ----------
+class ReminderPayload(BaseModel):
+    text: str
+    remind_at: str  # ISO 8601 com fuso
+    repeat: str = "none"  # none | daily | weekly
+
+
+def _parse_iso_utc(v: str) -> datetime:
+    d = datetime.fromisoformat(v.replace("Z", "+00:00"))
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone(timedelta(hours=-3)))
+    return d.astimezone(timezone.utc)
+
+
+@api_router.get("/admin/reminders")
+async def admin_list_reminders(_: dict = Depends(require_admin)):
+    docs = await db.reminders.find({}, {"_id": 0}).sort("remind_at", 1).to_list(500)
+    return docs
+
+
+@api_router.post("/admin/reminders")
+async def admin_create_reminder(payload: ReminderPayload, _: dict = Depends(require_admin)):
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Escreva o que quer lembrar")
+    if payload.repeat not in ("none", "daily", "weekly"):
+        raise HTTPException(status_code=400, detail="Repetição inválida")
+    try:
+        when = _parse_iso_utc(payload.remind_at)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Data/hora inválida")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "text": text[:500],
+        "remind_at": when.isoformat(),
+        "repeat": payload.repeat,
+        "status": "pending",
+        "sent_at": None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.reminders.insert_one(dict(doc))
+    return doc
+
+
+@api_router.delete("/admin/reminders/{reminder_id}")
+async def admin_delete_reminder(reminder_id: str, _: dict = Depends(require_admin)):
+    res = await db.reminders.delete_one({"id": reminder_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Lembrete não encontrado")
+    return {"ok": True}
+
+
+async def _run_due_reminders():
+    import html as _html
+    now = datetime.now(timezone.utc)
+    cfg = await db.settings.find_one({"_id": "telegram"}, {"_id": 0})
+    if not cfg or not cfg.get("bot_token") or not cfg.get("chat_id"):
+        logger.warning("Lembretes: Telegram não configurado")
+        return
+    due = await db.reminders.find({"status": "pending", "remind_at": {"$lte": now.isoformat()}}, {"_id": 0}).to_list(100)
+    for r in due:
+        claimed = await db.reminders.update_one({"id": r["id"], "status": "pending"}, {"$set": {"status": "sending"}})
+        if claimed.modified_count == 0:
+            continue
+        ok, err = await _tg_send(cfg["bot_token"], cfg["chat_id"], f"⏰ <b>Lembrete</b>\n{_html.escape(r['text'])}")
+        if not ok:
+            logger.error("Lembrete %s falhou: %s", r["id"], err)
+            await db.reminders.update_one({"id": r["id"]}, {"$set": {"status": "pending"}})
+            continue
+        upd = {"sent_at": now.isoformat()}
+        step = {"daily": timedelta(days=1), "weekly": timedelta(days=7)}.get(r.get("repeat"))
+        if step:
+            nxt = _parse_iso_utc(r["remind_at"])
+            while nxt <= now:
+                nxt += step
+            upd.update({"status": "pending", "remind_at": nxt.isoformat()})
+        else:
+            upd["status"] = "sent"
+        await db.reminders.update_one({"id": r["id"]}, {"$set": upd})
+
+
+@api_router.post("/cron/reminders")
+async def cron_reminders(request: Request):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    import hmac
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    auth = request.headers.get("authorization", "")
+    token = auth[7:] if auth.lower().startswith("bearer ") else ""
+    if not secret or not hmac.compare_digest(token.encode(), secret.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    asyncio.create_task(_run_due_reminders())
+    return {"accepted": True}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
