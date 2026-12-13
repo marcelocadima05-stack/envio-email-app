@@ -12,11 +12,12 @@ const TABS = [
   { key: "draft", label: "Rascunhos" },
 ];
 
-function Metric({ value, label, testId }) {
+function Metric({ label, value, sub, color, testId }) {
   return (
-    <div className="text-center min-w-0">
-      <div className="font-bold text-[18px] text-[#0b1a33] truncate" data-testid={testId}>{value}</div>
-      <div className="text-[12px] text-gray-500">{label}</div>
+    <div className="rounded-lg bg-[#f7f8fb] px-3 py-2.5 min-w-0" style={{ borderBottom: `3px solid ${color}` }}>
+      <div className="text-[10.5px] font-semibold tracking-wider uppercase text-gray-500">{label}</div>
+      <div className="font-extrabold text-[18px] text-[#0b1a33] truncate mt-0.5" data-testid={testId}>{value}</div>
+      <div className="text-[12px] text-gray-500 truncate" data-testid={testId ? `${testId}-sub` : undefined}>{sub}</div>
     </div>
   );
 }
@@ -43,11 +44,13 @@ function EventCard({ ev }) {
         <p className="text-[13px] font-semibold text-[#0b1a33]">{ev.date_label}</p>
         <p className="text-[13px] text-gray-500">{ev.location}</p>
         <p className="text-[12px] text-gray-400 break-all" data-testid={`event-route-${ev.slug}`}>Rota: {ev.route}</p>
-        <div className="grid grid-cols-2 gap-y-3 gap-x-2 border-t border-gray-100 pt-3 mt-1">
-          <Metric value={st.tickets ?? 0} label="ingressos vendidos" testId={`event-tickets-${ev.slug}`} />
-          <Metric value={br(st.received)} label="recebido" testId={`event-received-${ev.slug}`} />
-          <Metric value={st.visits ?? 0} label="visitas no site" testId={`event-visits-${ev.slug}`} />
-          <Metric value={st.orders ?? 0} label="pedidos" testId={`event-orders-${ev.slug}`} />
+        <div className="grid grid-cols-2 gap-2 border-t border-gray-100 pt-3 mt-1">
+          <Metric label="Acessos" color="#8b5cf6" value={st.visits ?? 0} sub="Visitantes únicos" testId={`event-visits-${ev.slug}`} />
+          <Metric label="Total de pedidos" color="#2563eb" value={br(st.orders_total)} sub={`${st.orders ?? 0} ${st.orders === 1 ? "pedido" : "pedidos"}`} testId={`event-orders-${ev.slug}`} />
+          <Metric label="Valor total gerado" color="#10b981" value={br(st.pix_generated_total)} sub={`${st.pix_generated ?? 0} PIX gerado(s)`} testId={`event-generated-${ev.slug}`} />
+          <Metric label="PIX copiados" color="#f97316" value={br(st.pix_copied_total)} sub={`${st.pix_copied ?? 0} pix copiado(s)`} testId={`event-copied-${ev.slug}`} />
+          <Metric label="Pagos" color="#10b981" value={br(st.paid_total)} sub={`${st.paid ?? 0} pedido(s) pago(s)`} testId={`event-received-${ev.slug}`} />
+          <Metric label="Ingressos vendidos" color="#6b7280" value={st.tickets ?? 0} sub="em pedidos pagos" testId={`event-tickets-${ev.slug}`} />
         </div>
       </div>
       <div className="p-3 border-t border-gray-100">

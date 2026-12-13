@@ -2970,20 +2970,37 @@ def _order_event_slug(o: dict) -> str:
 async def admin_site_events(_: dict = Depends(require_admin)):
     await ensure_site_events()
     docs = await db.site_events.find({}, {"_id": 0}).sort("order", 1).to_list(200)
-    stats = {d["slug"]: {"tickets": 0, "received": 0.0, "orders": 0, "visits": 0} for d in docs}
-    async for o in db.orders.find({}, {"_id": 0, "event_slug": 1, "event_title": 1, "status": 1, "qty": 1, "total": 1}):
+    def _blank():
+        return {"tickets": 0, "received": 0.0, "orders": 0, "visits": 0, "orders_total": 0.0,
+                "pix_generated": 0, "pix_generated_total": 0.0, "pix_copied": 0, "pix_copied_total": 0.0,
+                "paid": 0, "paid_total": 0.0}
+    stats = {d["slug"]: _blank() for d in docs}
+    async for o in db.orders.find({}, {"_id": 0, "event_slug": 1, "event_title": 1, "status": 1, "qty": 1, "total": 1, "payment_stage": 1, "stage_history": 1}):
         st = stats.get(_order_event_slug(o))
         if st is None:
             continue
+        total = float(o.get("total") or 0)
+        stages = {h.get("stage") for h in (o.get("stage_history") or []) if isinstance(h, dict)}
+        stages.add(o.get("payment_stage"))
         st["orders"] += 1
+        st["orders_total"] += total
+        if stages & {"pix_generated", "pix_copied"}:
+            st["pix_generated"] += 1
+            st["pix_generated_total"] += total
+        if "pix_copied" in stages:
+            st["pix_copied"] += 1
+            st["pix_copied_total"] += total
         if o.get("status") == "paid":
             st["tickets"] += int(o.get("qty") or 0)
-            st["received"] += float(o.get("total") or 0)
+            st["received"] += total
+            st["paid"] += 1
+            st["paid_total"] += total
     for d in docs:
         paths = [k for k, v in VISIT_PATH_CANONICAL.items() if v == d["route"]]
         ids = await db.visits.distinct("visitor_id", {"path": {"$in": paths}})
         stats[d["slug"]]["visits"] = len(ids)
-        stats[d["slug"]]["received"] = round(stats[d["slug"]]["received"], 2)
+        for k in ("received", "orders_total", "pix_generated_total", "pix_copied_total", "paid_total"):
+            stats[d["slug"]][k] = round(stats[d["slug"]][k], 2)
         d["stats"] = stats[d["slug"]]
     return docs
 
