@@ -26,3 +26,4 @@
   html body .dr-pix-info .deadline-card .deadline-row { gap: 8px !important; }
   html body #dr-items-list .item_detail > span:last-child { white-space: nowrap !important; flex: 0 0 auto; margin-left: 10px; }
 }
+html body #dr-items-list .dr-event-name { font-size: 15px !important; margin: 16px 0 0 !important; }

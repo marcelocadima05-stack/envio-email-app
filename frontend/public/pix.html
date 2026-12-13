@@ -484,6 +484,8 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
 #dr-items-list .detail_item { padding:10px 0; }
 #dr-items-list .item_detail span:first-child { font-weight:500; font-size:1.6rem; }
 #dr-items-list .item_detail { display:flex; justify-content:space-between; gap:14px; }
+#dr-items-list .dr-event-name { font-weight:800; font-size:1.9rem; color:#262626; margin:22px 0 2px; text-transform:uppercase; letter-spacing:.2px; }
+#dr-items-list .dr-event-name:first-child { margin-top:8px; }
 #dr-items-list h5 { color:#026cdf; font-weight:700; font-size:1.8rem; margin:18px 0 10px; }
 .dr-copied { background:#0a47e1 !important; color:#fff !important; padding:6px 12px; border-radius:6px; }
 
@@ -626,15 +628,23 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
     if (raw){
       try {
         var data=JSON.parse(raw); var items=(data&&data.items)||[];
-        var byDay={}, order=[];
-        items.forEach(function(it){ if(!byDay[it.day]){byDay[it.day]=[]; order.push(it.day);} byDay[it.day].push(it); });
+        var evOrder=[], byEv={};
+        items.forEach(function(it){
+          var ev = it.eventTitle || 'Rio Carnaval 2027';
+          if(!byEv[ev]){byEv[ev]={days:{},order:[]}; evOrder.push(ev);}
+          var g=byEv[ev]; if(!g.days[it.day]){g.days[it.day]=[]; g.order.push(it.day);} g.days[it.day].push(it);
+        });
         var html='';
-        order.forEach(function(day){
-          html += '<h5>'+escapeHTML(day)+'</h5>';
-          byDay[day].forEach(function(it){
-            var sub=(it.unit||0)*(it.qty||0); totalQty+=(it.qty||0); ticketsTotal+=sub;
-            var label=(it.qty||0)+' x '+(it.sector?escapeHTML(it.sector)+' - ':'')+escapeHTML(it.ticket||'');
-            html += '<div class="detail_item"><div class="item_detail"><span>'+label+'</span><span>'+fmtBRL(sub)+'</span></div></div>';
+        evOrder.forEach(function(ev){
+          html += '<div class="dr-event-name" data-testid="pix-event-name">'+escapeHTML(ev)+'</div>';
+          var g=byEv[ev];
+          g.order.forEach(function(day){
+            html += '<h5>'+escapeHTML(day)+'</h5>';
+            g.days[day].forEach(function(it){
+              var sub=(it.unit||0)*(it.qty||0); totalQty+=(it.qty||0); ticketsTotal+=sub;
+              var label=(it.qty||0)+' x '+(it.sector?escapeHTML(it.sector)+' - ':'')+escapeHTML(it.ticket||'');
+              html += '<div class="detail_item"><div class="item_detail"><span>'+label+'</span><span>'+fmtBRL(sub)+'</span></div></div>';
+            });
           });
         });
         list.innerHTML = html;
