@@ -156,9 +156,9 @@ export default function CamaroteLayout({
   // inline below the active card on mobile).
   const renderTicketContent = (dateObj) => (
     <>
-      <h2 className="cl-panel-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#1a1a1a" }}>{dateObj.label}</h2>
+      {!isAccordion && <h2 className="cl-panel-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#1a1a1a" }}>{dateObj.label}</h2>}
       {dateObj.sector && (
-        <div className="cl-panel-venue" style={{ marginTop: 18, padding: "10px 14px", background: "#f7f8fb", borderRadius: 6, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+        <div className="cl-panel-venue" style={{ marginTop: isAccordion ? 4 : 18, padding: "10px 14px", background: "#f7f8fb", borderRadius: 6, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 13 }}>
           <strong style={{ color: "#1a1a1a" }}>{dateObj.sector.split("·")[0].trim()}</strong>
           {dateObj.sector.includes("·") && <span style={{ color: "#5e6473" }}>· {dateObj.sector.split("·")[1].trim()}</span>}
         </div>

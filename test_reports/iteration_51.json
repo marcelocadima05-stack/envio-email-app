@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only retest of The Town Card duplicate date bug. The fix is NOT in the code: CamaroteLayout.jsx renderTicketContent (line 159) still renders <h2 className='cl-panel-title'>{dateObj.label}</h2> for every variant, accordion included. git shows no uncommitted changes to the file. Playwright confirmed the bug on all 3 pages (/event/the-town-card/pista, /pista-premium, /vip) at 1280x800 and 390x800: the date '04, 05, 06, 11 e 12 de Setembro de 2027' shows up 2 times in the accordion (header card .cl-date-label plus a visible h2.cl-panel-title inside .cl-inline-panel). Everything else works: the sector chip (Pista / Pista Premium / Área VIP · Lugar livre), the Inteira/Meia-Entrada/Benefício Mercado Pago 15% rows, + on Inteira updating global-cart-bar (1 ticket, R$ 2.145,00 on pista-premium), and closing and reopening the accordion (0 panels, then 1). Regression on /camarote/allegria: the right panel still shows the date h2, as expected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CamaroteLayout renderTicketContent (accordion variant)", "issue": "The date is still duplicated: h2.cl-panel-title with the date label is rendered inside the expanded .cl-inline-panel on all 3 The Town Card pages, desktop and mobile. The fix was never applied.", "selector": ".cl-inline-panel h2.cl-panel-title", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In /app/frontend/src/pages/CamaroteLayout.jsx line 159, render the h2.cl-panel-title only when !isAccordion, e.g. {!isAccordion && <h2 ...>{dateObj.label}</h2>}. Also change the .cl-panel-venue marginTop so the chip sits right at the top of the accordion panel; the accordion CSS rule already sets margin-top: 10px !important, which is fine. Leave the non-accordion /camarote/* pages showing the h2."
+  ],
+  "critical_code_review_comments": [
+    "renderTicketContent has no variant check, so the h2 is shared by the right panel and the inline panel. The accordion variant needs a conditional."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "75% (3 of 4 checks pass; the main bug fix check fails)"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Check: on the 3 The Town Card pages, count .cl-inline-panel h2.cl-panel-title (expect 0) and the occurrences of the date text in the aside innerText (expect 1). Cart: click [data-testid=inc-the-town-pista-premium-inteira] and check [data-testid=global-cart-bar]. Accordion toggle: click .cl-date-card. Regression: /camarote/allegria should still have a visible h2.cl-panel-title.",
+  "rca of the issue": "CamaroteLayout.jsx:159 renders the date h2 unconditionally in renderTicketContent. In the accordion variant the header card (.cl-date-label) already shows the same label, so the date appears twice. Reproduced on all 3 pages at both viewports."
+}
