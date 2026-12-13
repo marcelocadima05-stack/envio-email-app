@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend test (plus a light backend orders check) of the fix that removes the double loader between /pagamento-final and /pagamento-cartao. FIX VERIFIED at 1280x800 and 390x800. I seeded dr_cart, dr_user, dr_personal and dr_insurance with email delivered@resend.dev and name TEST_Teste, then clicked cta-confirme-reserva inside the iframe. A sampler polled every 50ms on the top window. In-iframe #dr-processing-overlay was visible from about 50ms to about 920ms. At the next 50ms sample (about 970ms) the URL was /pagamento-cartao and [data-testid=page-loader] was already showing, so there was no blank gap between the two loaders. The page-loader showed until about 1700ms. Then the pagamento-cartao iframe faded in over about 250ms (opacity 0 to 1), which is the existing fade-in. window.__marker=1 set before the click was still 1 afterwards, so no full document reload happened (SPA navigate). localStorage dr_order_backend_id was set. GET /api/admin/orders showed exactly 1 new order per run (total 2145.0, email delivered@resend.dev). A double-click on the CTA also created exactly 1 order, so the in-flight guard works. Regression: /pagamento-cartao renders the Pix option and the summary (R$ 2.145,00) and the reservation timer at both viewports. All 3 test orders were deleted by id (DELETE /api/admin/orders/{id} returned 200). The order count went back to its starting value of 1.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/pagamento-cartao after the loader", "issues": ["Minor and by design: when page-loader unmounts, the iframe fades in from opacity 0 over 0.25s. That leaves about 50-100ms where only the #f1f3f8 background shows. It is not perceived as a second loader."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "In pagamento-final.html, postMessage uses targetOrigin '*'. PagamentoFinal.jsx does not check e.origin. Risk is low because only the '/pagamento-cartao' route is accepted, but checking e.origin === window.location.origin would be safer.",
+    "The fallback to window.top.location.href only runs if postMessage throws. If the page were ever opened outside the React parent (window.parent === window), the message would go to itself and nothing would navigate. Consider: if (window.parent === window) location.href = '/pagamento-cartao'."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "3 TEST orders were created (020e7abc..., ad9c1cfe..., 10287338...). All were deleted by id.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The funnel only needs localStorage dr_cart, dr_user, dr_personal and dr_insurance. Clear dr_order_backend_id first, otherwise drCreateOrder reuses the existing order. Iframe testids are pagamento-final-iframe and pagamento-cartao-iframe. The admin token is in the 'token' field of POST /api/admin/login. Orders can be deleted with DELETE /api/admin/orders/{id}.",
+  "rca of the issue": "Before the fix, the click called window.top.location.href, which reloaded the whole document. The React IframePage loader then mounted after a blank page. Now the parent uses react-router navigate on the postMessage, so the page-loader mounts in the same frame that the overlay leaves."
+}

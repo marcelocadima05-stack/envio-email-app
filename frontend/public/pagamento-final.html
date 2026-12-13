@@ -558,8 +558,9 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
         };
         var pending = null;
         try { if (window.drCreateOrder) pending = window.drCreateOrder(); } catch(err){}
-        var cap = setTimeout(go, 6000), done = false;
+        var done = false, cap;
         var finish = function(){ if (done) return; done = true; clearTimeout(cap); go(); };
+        cap = setTimeout(finish, 6000);
         if (pending && pending.then) pending.then(finish, finish); else finish();
       });
     }
