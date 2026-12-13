@@ -1,0 +1,25 @@
+{
+  "summary": "Unified loader fix VERIFIED at 390x800 (single click) and 1280x800 (double click). Seeded dr_cart, dr_user, dr_personal and dr_insurance (TEST_Teste, delivered@resend.dev) and cleared dr_order_backend_id. Clicked cta-confirme-reserva inside the iframe and sampled every 50ms. #dr-processing-overlay never existed in the iframe (0 samples). There were never two loaders at once (0 samples). Exactly one top-level [data-testid=page-loader] showed from about 50ms. It was the solid PageLoader on /pagamento-final, with no faded page content behind it. At about 965ms the route became /pagamento-cartao and the IframePage PageLoader took over in the same 50ms sample. The loader looked identical in both phases: bounding box 0,0,full viewport; background rgba(255,255,255,0.92) over #f1f3f8 (the solid wrapper on final; on cartao the IframePage container with the iframe at opacity 0); title 'Aguarde um momento' at 22.4px; subtitle 'Aguarde enquanto processamos seu pedido' at 15.2px. Screenshots at 300ms and 1500ms are visually identical at both viewports. The loader unmounted at about 1700ms, then the cartao iframe faded in over 250ms. window.__marker survived, so there was no full reload. The final page shows the Pix option and R$ 2.145,00. Exactly 1 order was created per run, including with the double click. Both test orders were deleted by id (HTTP 200), and the order count went back to its baseline of 2. Regression: / and /event/rio-carnaval load fine and show no loader, which is expected because they use showLoader={false}. /checkout shows its normal loader ('Carregando o último endereço utilizado') and then loads. There were no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/pagamento-cartao handoff", "issues": ["By design: in the one 50ms sample right after the loader unmounts, the iframe is still at opacity 0, so only the #f1f3f8 background shows. The 0.25s fade-in then starts. This does not read as a second loader."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "When pagamento-final.html is opened standalone (window.parent === window), the 'dr-navigate' postMessage goes to itself and no navigation happens, so the page stays stuck on the overlay. Add: if (window.parent === window) location.href = '/pagamento-cartao'.",
+    "PagamentoFinal.jsx onMsg does not check e.origin, and postMessage uses '*'. Consider checking e.origin === window.location.origin.",
+    "If drCreateOrder fails, the parent loader still navigates to /pagamento-cartao without a backend order. That is the existing behaviour; the 6s cap is fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created 2 TEST orders (6d56d0ab-6517-44d4-9225-e4cfae36dc33, 77ce0a1a-d10e-4bb1-8a78-408605c401a6) and deleted both by id. No ticket email was triggered.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Clear localStorage dr_order_backend_id before each run. Admin token is in the 'token' field of POST /api/admin/login. Baseline order count was 2. Home, RioCarnaval and TheTown use showLoader={false}.",
+  "rca of the issue": "Before, the in-iframe overlay and the React PageLoader were separate implementations. The overlay was drawn over the faded page content inside the iframe, which made it look different. Now the iframe only posts dr-processing, and the parent renders the same PageLoader (solid) until the router navigates, so the two loaders are the same."
+}
