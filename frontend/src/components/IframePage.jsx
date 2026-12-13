@@ -5,6 +5,51 @@ import { useEffect, useState } from "react";
  * HTML finishes loading. Style mirrors the Ticketmaster "Aguarde um momento"
  * loader (white card, blue circular spinner, subtitle).
  */
+export function PageLoader({ subtitle, solid = false }) {
+  return (
+    <div style={solid ? { position: "fixed", inset: 0, background: "#f1f3f8", zIndex: 9999 } : undefined}>
+        <div
+        data-testid="page-loader"
+        style={{
+          position: "fixed",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(255,255,255,0.92)",
+          zIndex: 9999,
+        }}
+      >
+        <div
+          style={{
+            textAlign: "center",
+            fontFamily:
+              'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            color: "#1f2a44",
+          }}
+        >
+          <div
+            style={{
+              width: 88,
+              height: 88,
+              border: "6px solid rgba(10,71,225,0.18)",
+              borderTopColor: "#0a47e1",
+              borderRadius: "50%",
+              margin: "0 auto 28px",
+              animation: "dr-spin 0.9s linear infinite",
+            }}
+          />
+          <div style={{ fontSize: "1.4rem", fontWeight: 600, marginBottom: 10, color: "#222" }}>
+            Aguarde um momento
+          </div>
+          <div style={{ fontSize: "0.95rem", color: "#5a6480" }}>{subtitle}</div>
+        </div>
+        <style>{`@keyframes dr-spin { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }`}</style>
+      </div>
+    </div>
+  );
+}
+
 export default function IframePage({ src, title, testId, subtitle = "Carregando o último endereço utilizado", showLoader = true }) {
   const [loaded, setLoaded] = useState(!showLoader);
   const [v] = useState(() => Date.now());
@@ -56,46 +101,7 @@ export default function IframePage({ src, title, testId, subtitle = "Carregando 
         }}
       />
 
-      {!loaded && showLoader && (
-        <div
-          data-testid="page-loader"
-          style={{
-            position: "fixed",
-            inset: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(255,255,255,0.92)",
-            zIndex: 9999,
-          }}
-        >
-          <div
-            style={{
-              textAlign: "center",
-              fontFamily:
-                'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-              color: "#1f2a44",
-            }}
-          >
-            <div
-              style={{
-                width: 88,
-                height: 88,
-                border: "6px solid rgba(10,71,225,0.18)",
-                borderTopColor: "#0a47e1",
-                borderRadius: "50%",
-                margin: "0 auto 28px",
-                animation: "dr-spin 0.9s linear infinite",
-              }}
-            />
-            <div style={{ fontSize: "1.4rem", fontWeight: 600, marginBottom: 10, color: "#222" }}>
-              Aguarde um momento
-            </div>
-            <div style={{ fontSize: "0.95rem", color: "#5a6480" }}>{subtitle}</div>
-          </div>
-          <style>{`@keyframes dr-spin { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }`}</style>
-        </div>
-      )}
+      {!loaded && showLoader && <PageLoader subtitle={subtitle} />}
     </div>
   );
 }

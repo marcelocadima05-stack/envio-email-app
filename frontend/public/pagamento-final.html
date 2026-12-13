@@ -544,7 +544,10 @@ facebook" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAcCAYAAAC+lOV
       confirmBtn.setAttribute('data-testid','cta-confirme-reserva');
       confirmBtn.addEventListener('click', function(e){
         e.preventDefault();
-        showProcessingOverlay();
+        if (confirmBtn.getAttribute('data-busy')) return;
+        confirmBtn.setAttribute('data-busy','1');
+        try { window.parent.postMessage({ type: 'dr-processing' }, '*'); } catch(err){ showProcessingOverlay(); }
+        if (window.parent === window) showProcessingOverlay();
         // Persist this order to the backend so it appears in the admin panel
         // with status PENDENTE. The stage is bumped to "pix_generated" later
         // when the buyer actually selects PIX on /pagamento-cartao.
