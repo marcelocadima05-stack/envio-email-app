@@ -27,7 +27,7 @@ function EventCard({ ev }) {
   const st = ev.stats || {};
   return (
     <article className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col" data-testid={`event-card-${ev.slug}`}>
-      <div className="aspect-[2/1] bg-[#0b1a33] overflow-hidden">
+      <div className="aspect-[16/10] bg-[#0b1a33] overflow-hidden">
         <img src={ev.image} alt={ev.title} className="w-full h-full object-cover" loading="lazy" />
       </div>
       <div className="px-3 py-2.5 flex flex-col gap-0.5 flex-1">
@@ -113,7 +113,7 @@ export default function AdminEvents() {
       ) : shown.length === 0 ? (
         <p className="text-gray-400 mt-8" data-testid="events-empty">Nenhum evento nesta aba.</p>
       ) : (
-        <div className="grid gap-4 mt-6 grid-cols-1 md:grid-cols-2 max-w-[860px]" data-testid="events-grid">
+        <div className="grid gap-4 mt-6 grid-cols-1 md:grid-cols-2 max-w-[720px]" data-testid="events-grid">
           {shown.map((ev) => <EventCard key={ev.slug} ev={ev} />)}
         </div>
       )}
