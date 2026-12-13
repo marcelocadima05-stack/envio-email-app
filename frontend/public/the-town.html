@@ -769,3 +769,10 @@ section[data-widget=grid] .events_grid .grid_element{width:100%!important;max-wi
   try{var c=JSON.parse(localStorage.getItem('dr_cart')||'{}');pad((c.items||[]).some(function(i){return i.venueSlug&&i.qty>0;}));}catch(_){}
 })();
 </script>
+<style id="dr-town-cards-small">@media (max-width:860px){
+section[data-widget=grid] .events_grid{justify-items:center!important}
+section[data-widget=grid] .events_grid .grid_element{max-width:280px!important;margin:0 auto!important}
+section[data-widget=grid] .events_grid .grid_element .information{padding:10px 14px 14px!important}
+section[data-widget=grid] .events_grid .grid_element .details,section[data-widget=grid] .events_grid .grid_element .details p{font-size:13px!important;line-height:1.35!important}
+section[data-widget=grid] .events_grid .grid_element .grid_link{font-size:12px!important;padding:8px 16px!important;min-height:0!important}
+}</style>
