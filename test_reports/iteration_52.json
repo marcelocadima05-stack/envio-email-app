@@ -1,0 +1,15 @@
+{
+  "summary": "Frontend-only retest of The Town Card duplicate date fix (CamaroteLayout.jsx:159, h2 rendered only when !isAccordion). FIX VERIFIED. On /event/the-town-card/pista, /pista-premium and /vip at 1280x800 and 390x800, each loaded fresh and then reloaded: the date '04, 05, 06, 11 e 12 de Setembro de 2027' appears exactly once inside the accordion (in the header card), there are 0 h2.cl-panel-title inside .cl-inline-panel, and the first child of .cl-inline-panel-inner is .cl-panel-venue (the sector chip: Pista / Pista Premium / Área VIP · Lugar livre). The Inteira, Meia-Entrada and Benefício Mercado Pago 15% rows render. Clicking + on Inteira updates global-cart-bar (R$ 940,00 / R$ 2.145,00 / R$ 3.965,00). Closing and reopening the accordion works (0 panels, then 1) and the h2 stays absent after reopening. Regression check passes: /camarote/allegria still shows a visible h2.cl-panel-title 'Camarote Allegria | 30/01/2027 | Sábado' in its right panel. The date still appears twice elsewhere on the page outside the accordion (the subtitle under the hero title, and the price chart or info section). That is outside the bug's scope and expected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Cart quantities were incremented and then decremented back to 0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Accordion pages open expanded by default. Check: .cl-inline-panel h2.cl-panel-title count == 0; .cl-inline-panel-inner firstElementChild is .cl-panel-venue. The cart + button selector is .cl-inline-panel [data-testid^=inc-][data-testid$=-inteira].",
+  "rca of the issue": "The h2 used to be rendered unconditionally in renderTicketContent. Iteration 51 ran before the change was compiled. The change is now live."
+}
