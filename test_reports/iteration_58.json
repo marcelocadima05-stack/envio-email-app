@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only test of the banner-topo.gif replacement. The Town Card page (iframe /the-town.html): at 1920x1000, 1280x800 and 390x800 the header shows only the desktop img, src /the-town/banner-topo.gif, natural size 1920x791. Bounding boxes: 1920 -> [0,60,1920,791]; 1280 -> [0,60,1280,527.3]; 390 -> [0,60,390,160.7]. All are full width and keep the exact 2.427 ratio. The mobile img [data-type=mobile] is display:none with a 0x0 box at all three sizes. No second fireworks image appears: the next things below the banner are 'O The Town Card é um ingresso...' and then 'TIPOS DE INGRESSO'. The customer's case is fixed. Home page: slide 1 shows banner-topo.gif. At 1280 it is 1280x480 with object-fit cover (not distorted, about 9% cropped top and bottom). At 390 it is 390x390 with object-fit contain on black (whole image visible, letterboxed). The Rio slide is unchanged. The Experiências 'The Town Card' card still uses /the-town/banner-mobile.jpg (square). Pista, Pista Premium and VIP: the hero background is banner-topo.gif with aspect ratio 2.427 at both 1280 and 390. The accordion closes and reopens. Adding 1 Inteira updates the global cart bar (R$ 940,00 / R$ 2.145,00 / R$ 3.965,00). Admin /donaspainel/eventos: the The Town card image is still /the-town/banner-mobile.jpg.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home carousel desktop (1280)", "issues": ["The .dr-banner-root box is 1920/720 but the image is 1920/791, so object-fit cover crops about 23px top and bottom at 1280. The 'Patrocinador Master' text ends up close to the top edge. Not distorted. If the full image must show, set the aspect-ratio to 1920/791 for the town slide or for the root."]},
+      {"screen": "Home carousel mobile (390)", "issues": ["Slide 1 sits in a 390x390 box with object-fit contain, so there are black bars of about 115px above and below a 160px-tall image. This matches the request (whole image visible), but it looks empty. You could reduce the root aspect-ratio on mobile when the town slide is active."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: the-town.html line 146 mobile <img> still points to /the-town/banner-mobile.jpg with loading=eager. The handoff said it uses banner-topo.gif. It is hidden by CSS, but it still downloads about 82KB on every load. Switch its src to banner-topo.gif or remove it.",
+    "Optional: the-town.html line 145 desktop banner (the above-the-fold LCP image) has loading=lazy. Change it to eager or remove the attribute.",
+    "Optional: banner-topo.gif is about 836KB. Consider an MP4/WebP version for mobile performance.",
+    "Optional: the home desktop crop and mobile letterbox noted in design_issues."
+  ],
+  "critical_code_review_comments": [
+    "the-town.html: the mobile img src does not match what the handoff described (still banner-mobile.jpg). It is harmless visually because of #dr-town-banner-mobile display:none!important.",
+    "home.html: .dr-slide img uses object-fit cover inside a 1920/720 box, which does not match the new 1920/791 asset."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. The Pista cart tests only used localStorage, which was cleared afterwards.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The Town Card iframe testid is thetown-iframe. Ticket page testids: {slug}-hero, inline-panel-{slug}-card, date-{slug}-card, inc-/qty-{slug}-inteira (scope to the inline panel because each testid appears twice). Slugs: the-town-pista, the-town-pista-premium, the-town-vip. Global cart: global-cart-bar, global-cart-qty, global-cart-total. Admin card: event-card-the-town-card."
+}
