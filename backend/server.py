@@ -2950,7 +2950,7 @@ SITE_EVENTS_SEED = [
     {
         "slug": "the-town-card", "title": "The Town Card",
         "date_label": "04, 05, 06, 11 e 12 de Setembro de 2027", "location": "Autódromo de Interlagos · São Paulo/SP",
-        "image": "https://customer-assets-cm19k8pv.emergentagent.net/job_projeto-email-2--413vx753/artifacts/31649b3c0398957d_imgi_443_bf16e619-d99d-4cce-a978-8a4d9bb3e92e-tmcardclubprevendaabertasbannerhomemobile640x64027.11abv1.gif",
+        "image": "/the-town/banner-mobile.jpg",
         "route": "/event/the-town-card", "status": "published", "order": 2,
     },
 ]
