@@ -104,4 +104,5 @@
   section.standard_card .grid_element .item_title { font-size: 13px; line-height: 1.2; }
   section.standard_card .grid_element .details strong { font-size: 10.5px; line-height: 1.3; margin-bottom: 10px; }
   section.standard_card .grid_element .dr-btn-ingressos { font-size: 12px !important; padding: 8px 12px !important; align-self: flex-start; }
+  #dr-home-banner .dr-slide img[src*="banner-topo"] { object-fit: contain !important; background: #000 !important; }
 }
